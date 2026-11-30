@@ -350,6 +350,18 @@ class IrtsService {
     return (data as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
+  /// Миний цалингийн данс: { bank, dans, zasakhBolomjtoi, bankuud }
+  static Future<Map<String, dynamic>> miniiDans() async {
+    final data = await _post('/miniiDans', {});
+    return data is Map ? Map<String, dynamic>.from(data) : {};
+  }
+
+  /// Данс бүртгэлгүй үед ажилтан өөрөө оруулна
+  static Future<Map<String, dynamic>> miniiDansKhadgalya(String bank, String dans) async {
+    final data = await _post('/miniiDansKhadgalya', {'bank': bank, 'dans': dans});
+    return data is Map ? Map<String, dynamic>.from(data) : {};
+  }
+
   /// Цалингийн задаргааны загвар (вэб: Цалин → «Цалингийн мэйл»). Алдаа гарвал null.
   static Future<Map<String, dynamic>?> tsalinZagvar() async {
     try {

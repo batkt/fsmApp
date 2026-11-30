@@ -12,11 +12,9 @@ class CvKheseg {
 
 const cvKhesguud = <CvKheseg>[
   CvKheseg('zurag', 'Зураг', 10),
-  CvKheseg('minyTukhai', 'Миний тухай', 3),
-  CvKheseg('sonirkhojBuiAjil', 'Сонирхож буй ажлын байр', 5),
-  CvKheseg('tsalingiinKhuleelt', 'Цалингийн хүлээлт', 3),
-  CvKheseg('bolovsrol', 'Боловсрол', 15),
-  CvKheseg('ajliinTurshlaga', 'Ажлын туршлага', 16),
+  CvKheseg('minyTukhai', 'Миний тухай', 5),
+  CvKheseg('bolovsrol', 'Боловсрол', 18),
+  CvKheseg('ajliinTurshlaga', 'Ажлын туршлага', 19),
   CvKheseg('gadaadKhel', 'Гадаад хэл', 6),
   CvKheseg('kompyuter', 'Компьютерийн мэдлэг', 10, negjKhuvi: 2, deed: 5),
   CvKheseg('khuviinUrChadvar', 'Хувийн ур чадвар', 10, negjKhuvi: 2, deed: 5),

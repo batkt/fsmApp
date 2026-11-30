@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/irts_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/irts_logic.dart';
 import '../widgets/gradient_tolgoi.dart';
 
 const _brand = Color(0xFFF18F02);
@@ -43,7 +44,9 @@ String _tsag(num? t) {
 
 /// Цалин: батлагдсан сарын цалингийн задаргаа (нууж/харуулах боломжтой)
 class TsalinScreen extends StatefulWidget {
-  const TsalinScreen({super.key});
+  const TsalinScreen({super.key, this.tuukh = false});
+  /// true бол «Цалингийн түүх»: бүх батлагдсан сарыг сар сонгож харна (фонд, данс харуулахгүй)
+  final bool tuukh;
   @override
   State<TsalinScreen> createState() => _TsalinScreenState();
 }
@@ -57,6 +60,10 @@ class _TsalinScreenState extends State<TsalinScreen> {
   /// Вэбээс тохируулсан задаргааны загвар (null бол анхдагч харагдац)
   Map<String, dynamic>? _zagvar;
   Uint8List? _logo;
+  /// Цалингийн данс { bank, dans, zasakhBolomjtoi, bankuud }
+  Map<String, dynamic>? _dans;
+  /// Энэ сарын цалингийн үе шат бүрийн фонд ба ажилласан цаг (Ирцийн тайлантай ижил тооцоо)
+  List<({String ner, DateTime ekh, DateTime tug, SarynDun dun})>? _ueShatuud;
 
   /// Загварт тухайн мөрийг харуулах эсэх (тохируулаагүй бол бүгд харагдана)
   bool _kh(String key) => (_zagvar?['muruud'] as Map?)?[key] != false;
@@ -72,6 +79,14 @@ class _TsalinScreenState extends State<TsalinScreen> {
 
   Future<void> _achaallaya() async {
     try {
+      final odoo = DateTime.now();
+      // Данс, фонд цаг нь нэмэлт мэдээлэл — алдаа гарвал цалингийн жагсаалтыг саатуулахгүй
+      if (!widget.tuukh) {
+        IrtsService.miniiDans().then((d) {
+          if (mounted) setState(() => _dans = d);
+        }).catchError((_) {});
+        _ueShatAchaalakh(odoo).catchError((_) {});
+      }
       final res = await Future.wait([IrtsService.miniiTsalin(), IrtsService.tsalinZagvar()]);
       final list = res[0] as List<Map<String, dynamic>>;
       final zagvar = res[1] as Map<String, dynamic>?;
@@ -109,6 +124,194 @@ class _TsalinScreenState extends State<TsalinScreen> {
 
   String _u(num? n) => _nuukh ? '••••••' : _mungu(n);
 
+  /// Цалингийн 2 үе шат (Эхний / Сүүлийн цалин) тус бүрийн фонд цаг ба ажилласан цаг
+  Future<void> _ueShatAchaalakh(DateTime odoo) async {
+    if (IrtsService.barilgiinId == null) return;
+    final barilga = await IrtsService.barilgaAvya();
+    final ue = tsalingiinUeShat(odoo.year, odoo.month, barilga);
+    final irtsuud = await IrtsService.khugatsaanyIrts(ue.first.$2, ue.last.$3);
+    DateTime udur(DateTime d) => DateTime(d.year, d.month, d.day);
+    // Зөвхөн өнөөдөр багтах үе шат (аль нь ч биш бол хамгийн ойрыг)
+    final odoor = DateTime(odoo.year, odoo.month, odoo.day);
+    final odooUe = ue.where((u) => !odoor.isBefore(u.$2) && odoor.isBefore(u.$3)).toList();
+    final songoson = odooUe.isNotEmpty ? odooUe : [odoor.isBefore(ue.first.$2) ? ue.first : ue.last];
+    final ur = [
+      for (final (ner, ekh, tug) in songoson)
+        (
+          ner: ner,
+          ekh: ekh,
+          tug: tug,
+          dun: khugatsaanyDunTootsoo(
+            irtsuud.where((x) {
+              final o = ognooUnshikh(x['ognoo']);
+              return o != null && !udur(o).isBefore(ekh) && udur(o).isBefore(tug);
+            }).toList(),
+            barilga,
+            ekh,
+            tug,
+          ),
+        ),
+    ];
+    if (mounted) setState(() => _ueShatuud = ur);
+  }
+
+  /// Данс бүртгэлгүй үед ажилтан банк, дансаа оруулна
+  Future<void> _dansOruulakh() async {
+    final bankuud = ((_dans?['bankuud'] as List?) ?? const []).map((e) => e.toString()).toList();
+    String? bank;
+    final ctrl = TextEditingController();
+    String? aldaa;
+    var khadgalj = false;
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.colors.cardBackground,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => Padding(
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Цалингийн данс оруулах', style: TextStyle(fontSize: 17, color: ctx.colors.primary)),
+            const SizedBox(height: 4),
+            Text('Хадгалсны дараа өөрчлөх бол нягтлантай холбогдоно.',
+                style: TextStyle(fontSize: 12.5, color: ctx.colors.mutedForeground)),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              initialValue: bank,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: 'Банк',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              items: [for (final b in bankuud) DropdownMenuItem(value: b, child: Text(b))],
+              onChanged: (v) => setS(() => bank = v),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.number,
+              maxLength: 20,
+              decoration: InputDecoration(
+                labelText: 'Дансны дугаар',
+                counterText: '',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+            if (aldaa != null) ...[
+              const SizedBox(height: 8),
+              Text(aldaa!, style: TextStyle(fontSize: 12.5, color: ctx.colors.destructive)),
+            ],
+            const SizedBox(height: 16),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: _brand,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: khadgalj
+                  ? null
+                  : () async {
+                      final dans = ctrl.text.replaceAll(RegExp(r'\s'), '');
+                      if (bank == null) return setS(() => aldaa = 'Банкаа сонгоно уу');
+                      if (!RegExp(r'^\d{6,20}$').hasMatch(dans)) {
+                        return setS(() => aldaa = 'Дансны дугаар 6-20 оронтой тоо байна');
+                      }
+                      setS(() {
+                        khadgalj = true;
+                        aldaa = null;
+                      });
+                      try {
+                        final d = await IrtsService.miniiDansKhadgalya(bank!, dans);
+                        if (mounted) setState(() => _dans = d);
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                      } catch (e) {
+                        setS(() {
+                          khadgalj = false;
+                          aldaa = e is IrtsAldaa ? e.message : 'Хадгалж чадсангүй';
+                        });
+                      }
+                    },
+              child: khadgalj
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Text('Хадгалах'),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _medeelelKartuud(BuildContext context) {
+    final c = context.colors;
+    final odoo = DateTime.now();
+    final dans = _dans?['dans']?.toString() ?? '';
+    final bank = _dans?['bank']?.toString() ?? '';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_ueShatuud != null)
+        _Kart(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: _brand.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.event_available_rounded, size: 20, color: _brand),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text('Ажиллах фонд цаг', style: TextStyle(fontSize: 13.5, color: c.primary)),
+              ),
+            ]),
+            for (final (i, u) in _ueShatuud!.indexed) ...[
+              const SizedBox(height: 14),
+              _UeShatMur(
+                ner: u.ner,
+                ekh: u.ekh,
+                tug: u.tug,
+                dun: u.dun,
+                ungu: i == 0 ? _brand : const Color(0xFF7C5CFF),
+                idevkhtei: !odoo.isBefore(u.ekh) && odoo.isBefore(u.tug),
+              ),
+            ],
+          ]),
+        ),
+      if (_dans != null) ...[
+        if (_ueShatuud != null) const SizedBox(height: 10),
+        _Kart(
+          child: Row(children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: _brand.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+              child: const Icon(Icons.account_balance_rounded, size: 20, color: _brand),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Цалингийн данс', style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+                const SizedBox(height: 2),
+                if (dans.isNotEmpty) ...[
+                  Text(dans, style: TextStyle(fontSize: 17, color: c.primary, fontFeatures: _tabular)),
+                  if (bank.isNotEmpty) Text(bank, style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+                ] else
+                  Text('Данс бүртгэгдээгүй', style: TextStyle(fontSize: 15, color: c.primary)),
+              ]),
+            ),
+            if (dans.isEmpty && _dans?['zasakhBolomjtoi'] == true)
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: _brand,
+                  visualDensity: VisualDensity.compact,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: _dansOruulakh,
+                child: const Text('Оруулах'),
+              ),
+          ]),
+        ),
+      ],
+      if (_ueShatuud != null || _dans != null) const SizedBox(height: 14),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -121,7 +324,7 @@ class _TsalinScreenState extends State<TsalinScreen> {
     final uridchilgaa = ((t?['uridchilgaa'] as num?) ?? 0);
     return Scaffold(
       backgroundColor: c.loginBackground,
-      appBar: GradientTolgoi(garchig: 'Цалин'),
+      appBar: GradientTolgoi(garchig: widget.tuukh ? 'Цалингийн түүх' : 'Цалин'),
       body: _achaallaj
           ? const Center(child: CircularProgressIndicator(color: _brand))
           : RefreshIndicator(
@@ -139,9 +342,10 @@ class _TsalinScreenState extends State<TsalinScreen> {
                           padding: const EdgeInsets.only(bottom: 12),
                           child: Text(_aldaa!, style: TextStyle(color: c.destructive)),
                         ),
+                      if (!widget.tuukh) _medeelelKartuud(context),
                       if (t == null && _aldaa == null)
                         Padding(
-                          padding: const EdgeInsets.only(top: 80),
+                          padding: const EdgeInsets.only(top: 40),
                           child: Column(children: [
                             Container(
                               width: 92,
@@ -163,7 +367,23 @@ class _TsalinScreenState extends State<TsalinScreen> {
                           ]),
                         ),
                       if (t != null) ...[
-                        // Сарууд
+                        // Үндсэн дэлгэц: сүүлийн цалин + «Түүх» товч
+                        if (!widget.tuukh)
+                          Row(children: [
+                            Expanded(
+                              child: Text('Сүүлийн цалин · ${t['jil']}.${t['sar'].toString().padLeft(2, '0')}',
+                                  style: TextStyle(fontSize: 14, color: c.mutedForeground)),
+                            ),
+                            TextButton.icon(
+                              style: TextButton.styleFrom(foregroundColor: _brand, visualDensity: VisualDensity.compact),
+                              onPressed: () => Navigator.of(context)
+                                  .push(MaterialPageRoute(builder: (_) => const TsalinScreen(tuukh: true))),
+                              icon: const Icon(Icons.history_rounded, size: 18),
+                              label: const Text('Түүх'),
+                            ),
+                          ]),
+                        // Түүх: сарууд
+                        if (widget.tuukh)
                         SizedBox(
                           height: 40,
                           child: ListView.separated(
@@ -393,6 +613,48 @@ class _TsalinScreenState extends State<TsalinScreen> {
               ),
             ),
     );
+  }
+}
+
+/// Нэг цалингийн үе шат: ажилласан / фонд цаг + явцын мөр
+class _UeShatMur extends StatelessWidget {
+  const _UeShatMur({required this.ner, required this.ekh, required this.tug, required this.dun, required this.ungu, required this.idevkhtei});
+  final String ner;
+  final DateTime ekh, tug;
+  final SarynDun dun;
+  final Color ungu;
+  /// Өнөөдөр энэ үе шатанд багтаж байгаа эсэх
+  final bool idevkhtei;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    String o(DateTime d) => '${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
+    final suulOdor = tug.subtract(const Duration(days: 1));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text('${o(ekh)} – ${o(suulOdor)}', style: TextStyle(fontSize: 13.5, color: c.primary, fontFeatures: _tabular)),
+        const Spacer(),
+        Text('${(dun.khuvi * 100).round()}%', style: TextStyle(fontSize: 12.5, color: ungu, fontFeatures: _tabular)),
+      ]),
+      const SizedBox(height: 6),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(99),
+        child: LinearProgressIndicator(
+          value: dun.khuvi,
+          minHeight: 6,
+          backgroundColor: ungu.withValues(alpha: 0.10),
+          valueColor: AlwaysStoppedAnimation(ungu),
+        ),
+      ),
+      const SizedBox(height: 6),
+      Row(children: [
+        Text('Ажилласан ', style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+        Text(tsagMinutTekst(dun.ajillasan), style: TextStyle(fontSize: 13, color: c.primary, fontFeatures: _tabular)),
+        Text(' / ${tsagMinutTekst(dun.khuvaart)}', style: TextStyle(fontSize: 12.5, color: c.mutedForeground, fontFeatures: _tabular)),
+        const Spacer(),
+        Text('${dun.ajlynUdur} ажлын өдөр', style: TextStyle(fontSize: 12, color: c.mutedForeground)),
+      ]),
+    ]);
   }
 }
 

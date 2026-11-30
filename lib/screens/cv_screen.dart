@@ -123,13 +123,8 @@ class _CvScreenState extends State<CvScreen> {
       case 'zurag':
         _zuragSongokh();
       case 'minyTukhai':
-      case 'sonirkhojBuiAjil':
-        _tekstZasakh(k, _cv[k.key]?.toString() ?? '', olonMur: k.key == 'minyTukhai', (v) {
+        _tekstZasakh(k, _cv[k.key]?.toString() ?? '', olonMur: true, (v) {
           return _khadgalakh(cv: {..._cv, k.key: v});
-        });
-      case 'tsalingiinKhuleelt':
-        _tekstZasakh(k, _cv[k.key]?.toString() ?? '', too: true, (v) {
-          return _khadgalakh(cv: {..._cv, k.key: int.tryParse(v.replaceAll(RegExp(r'\D'), ''))});
         });
       case 'khayag':
         _khayagZasakh();
