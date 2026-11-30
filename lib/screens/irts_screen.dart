@@ -4,7 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../models/cleaning_task.dart';
 import '../services/irts_service.dart';
+import '../services/task_service.dart';
+import '../services/timezone_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/irts_logic.dart';
 import 'irts_tailan_screen.dart';
@@ -105,10 +108,79 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
     }
   }
 
+  /// Өнөөдөр "Хийгдэж байна" төлөвтэй үлдсэн өөрийн ажлууд.
+  /// FSM эрхгүй эсвэл сервертэй холбогдож чадаагүй бол хоосон.
+  Future<List<CleaningTask>> _khiigdejBuiAjluud() async {
+    try {
+      final unuudur = TimezoneService.nowMongolia();
+      final ajluud = await TaskService.assignedTasks().timeout(const Duration(seconds: 8));
+      return ajluud
+          .map(CleaningTask.fromApi)
+          .where((t) => t.status == TaskStatus.inProgress && t.isOnDay(unuudur))
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Орой гарахаас өмнө дуусаагүй ажил байвал анхааруулна. true — гарахыг үргэлжлүүлнэ.
+  Future<bool> _garakhShalgakh() async {
+    final ajluud = await _khiigdejBuiAjluud();
+    if (ajluud.isEmpty || !mounted) return true;
+    final c = context.colors;
+    final garakh = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: c.cardBackground,
+        icon: Icon(Icons.warning_amber_rounded, color: _brand, size: 32),
+        title: Text('Дуусаагүй ажил байна',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: c.primary)),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Өнөөдрийн дараах ажил "Хийгдэж байна" төлөвтэй байна. Гарахаасаа өмнө дуусгана уу.',
+              style: TextStyle(fontSize: 13.5, color: c.mutedForeground)),
+          const SizedBox(height: 12),
+          for (final t in ajluud.take(5))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                Icon(Icons.play_circle_outline_rounded, size: 18, color: _brand),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(t.title,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: c.primary)),
+                ),
+              ]),
+            ),
+          if (ajluud.length > 5)
+            Text('+${ajluud.length - 5} бусад', style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+        ]),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Тэгсэн ч гарах', style: TextStyle(color: c.mutedForeground)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            style: ElevatedButton.styleFrom(backgroundColor: _brand, foregroundColor: Colors.white, elevation: 0),
+            child: const Text('Буцах'),
+          ),
+        ],
+      ),
+    );
+    return garakh == true;
+  }
+
   Future<void> _burtguulye(IrtsUildel uildel) async {
     final turul = uildel.turul;
     if (turul == null || _burtgej) return;
     setState(() => _burtgej = true);
+    // Орой гарахад өнөөдрийн "Хийгдэж байна" ажлыг шалгана (чөлөөнд гарахад биш)
+    if (uildel == IrtsUildel.garakh && !await _garakhShalgakh()) {
+      if (mounted) setState(() => _burtgej = false);
+      return;
+    }
     try {
       await IrtsService.burtguulye(turul);
       await _achaallaya();

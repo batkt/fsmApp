@@ -109,7 +109,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
       case TaskStatus.pending:
         return 'Хүлээгдэж буй';
       case TaskStatus.inProgress:
-        return 'Явагдаж буй';
+        return 'Хийгдэж байна';
       case TaskStatus.completed:
         return 'Дууссан';
       case TaskStatus.overdue:
@@ -1545,8 +1545,10 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                           });
                           return;
                         }
-                        widget.onStatusChange();
+                        // Эхлээд энэ цонхыг хаана — дуусгахад нээгдэх БМ
+                        // оруулах цонхыг pop хаачихгүйн тулд.
                         Navigator.pop(context);
+                        widget.onStatusChange();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: t.status == TaskStatus.inProgress

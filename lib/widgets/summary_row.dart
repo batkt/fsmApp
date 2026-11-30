@@ -19,7 +19,7 @@ class SummaryRow extends StatelessWidget {
     return Row(children: [
       _Chip(label: 'Нийт', value: '$total', color: c.chart3),
       const SizedBox(width: 8),
-      _Chip(label: 'Явагдаж буй', value: '$prog', color: c.info),
+      _Chip(label: 'Хийгдэж байна', value: '$prog', color: c.info),
       const SizedBox(width: 8),
       _Chip(label: 'Дууссан', value: '$done', color: c.success),
     ]);

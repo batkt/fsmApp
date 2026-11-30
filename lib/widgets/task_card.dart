@@ -81,7 +81,26 @@ class _TaskCardState extends State<TaskCard> {
                           ]),
                         ),
                         context.rWidth(6),
-                        _Chip(text: widget.statusLabel, ungu: sc),
+                        // Төлөв дээр дарж дараагийн төлөв рүү шилжинэ:
+                        // Хүлээгдэж буй → Хийгдэж байна → (БМ оруулаад) Дууссан
+                        if (done)
+                          _Chip(text: widget.statusLabel, ungu: sc)
+                        else
+                          Tooltip(
+                            message: prog ? 'Дарж дуусгах' : 'Дарж эхлүүлэх',
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(99),
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                (prog ? widget.onFinish : widget.onStart)();
+                              },
+                              child: _Chip(
+                                text: widget.statusLabel,
+                                ungu: sc,
+                                icon: prog ? Icons.check_circle_outline_rounded : Icons.play_circle_outline_rounded,
+                              ),
+                            ),
+                          ),
                       ]),
                       context.rHeight(10),
                       Text(

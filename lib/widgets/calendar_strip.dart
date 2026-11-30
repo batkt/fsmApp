@@ -79,7 +79,7 @@ class _FullCalendarState extends State<FullCalendar>
       case TaskStatus.pending:
         return 'Хүлээгдэж буй';
       case TaskStatus.inProgress:
-        return 'Явагдаж буй';
+        return 'Хийгдэж байна';
       case TaskStatus.completed:
         return 'Дууссан';
       case TaskStatus.overdue:

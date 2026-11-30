@@ -143,7 +143,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   String _statusLabel(TaskStatus s) {
     switch (s) {
       case TaskStatus.pending: return 'Хүлээгдэж буй';
-      case TaskStatus.inProgress: return 'Явагдаж буй';
+      case TaskStatus.inProgress: return 'Хийгдэж байна';
       case TaskStatus.completed: return 'Дууссан';
       case TaskStatus.overdue: return 'Хугацаа хэтэрсэн';
     }

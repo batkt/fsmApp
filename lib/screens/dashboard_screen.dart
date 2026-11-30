@@ -42,6 +42,7 @@ import 'faq_screen.dart';
 import '../widgets/ai_tovch.dart';
 import '../widgets/medegdel_khonkh.dart';
 import '../widgets/gradient_tolgoi.dart';
+import '../widgets/ajil_duusgakh_sheet.dart';
 
 class CleanerDashboardScreen extends StatefulWidget {
   const CleanerDashboardScreen({super.key, required this.onLogout, this.irtsKharagdakh = false});
@@ -66,6 +67,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
   Timer? _taskStatusTimer; // Timer for periodic task status updates
   Timer? _liveUpdateTimer; // Timer for live progress updates to notification
   CleaningTask? _currentTrackingTask; // Currently tracked task for live updates
+  final Set<String> _duusgaj = {}; // Дуусгах цонх нээлттэй/илгээж буй ажлууд
   bool _checkedVersionOnce = false;
 
   // Walkthrough keys
@@ -1038,7 +1040,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
       case TaskStatus.pending:
         return 'Хүлээгдэж буй';
       case TaskStatus.inProgress:
-        return 'Явагдаж буй';
+        return 'Хийгдэж байна';
       case TaskStatus.completed:
         return 'Дууссан';
       case TaskStatus.overdue:
@@ -1047,7 +1049,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
   }
 
   void _handleStart(CleaningTask t) {
-    if (t.status == TaskStatus.completed) return;
+    if (t.status == TaskStatus.completed || t.status == TaskStatus.inProgress) return;
 
     // Cancel any existing live update timer
     _liveUpdateTimer?.cancel();
@@ -1142,8 +1144,39 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
     });
   }
 
-  void _handleFinish(CleaningTask t) async {
-    if (t.status == TaskStatus.completed) return;
+  /// Ажлыг дуусгана. Эхлээд баталгаажуулах цонхонд зарцуулсан бараа
+  /// материалыг оруулуулна — "Эхлэх" дарсны дараа давхар дарж шууд дуусахаас
+  /// сэргийлнэ. Амжилттай дууссан бол true.
+  Future<bool> _handleFinish(CleaningTask t) async {
+    if (t.status == TaskStatus.completed || _duusgaj.contains(t.id)) return false;
+    _duusgaj.add(t.id);
+    try {
+      return await _duusgakh(t);
+    } finally {
+      _duusgaj.remove(t.id);
+    }
+  }
+
+  Future<bool> _duusgakh(CleaningTask t) async {
+    final zartsuulsan = await showAjilDuusgakhSheet(context, t);
+    if (zartsuulsan == null || !mounted || t.status == TaskStatus.completed) return false;
+
+    // Зарцуулсан бараа материалыг ажилд нэмж хадгална (backend үлдэгдлээс хасна)
+    if (zartsuulsan.isNotEmpty) {
+      final res = await ApiService.put('/tasks/${t.id}', body: {
+        'baraa': [...t.baraa, ...zartsuulsan].map((b) => b.toJson()).toList(),
+      });
+      if (!mounted) return false;
+      if (!res.success) {
+        AppToast.show(
+          context,
+          res.message ?? 'Бараа материал хадгалахад алдаа гарлаа',
+          icon: Icons.error_outline_rounded,
+          color: context.colors.destructive,
+        );
+        return false;
+      }
+    }
 
     // Cancel live update timer
     _liveUpdateTimer?.cancel();
@@ -1225,7 +1258,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
       );
     }
 
-    if (!mounted) return;
+    if (!mounted) return success;
 
     if (!success) {
       // Revert on failure
@@ -1244,6 +1277,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
       }
       _loadNotifications();
     }
+    return success;
   }
 
   void _handleNextStatus(CleaningTask t) {
@@ -1494,7 +1528,8 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
         if (t.subtaskProgress >= 1.0 &&
             t.status != TaskStatus.completed &&
             mounted) {
-          _handleFinish(t);
+          final duussan = await _handleFinish(t);
+          if (!duussan || !mounted) return;
           Navigator.push(
             context,
             MaterialPageRoute(
