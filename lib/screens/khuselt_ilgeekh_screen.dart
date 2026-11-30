@@ -162,10 +162,16 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
   Future<void> _ognoo(bool ekhlel) async {
     _nuukh();
     final now = DateTime.now();
+    final unuudur = DateTime(now.year, now.month, now.day);
+    // Чөлөө/амралтыг өнгөрсөн өдрөөр хүсэх боломжгүй (backend ч шалгана);
+    // илүү цаг болон нөхөн чөлөөг (эрхтэй ажилтан) өмнөх сараас сонгож болно
+    final umnukhZuvshuurnu = _turul.key == 'iluuTsag' || _turul.key == 'nukhunChuluu';
+    final ekhniiOgnoo = umnukhZuvshuurnu ? DateTime(now.year, now.month - 1) : unuudur;
+    final suuri = ekhlel ? _ekh : _tug;
     final d = await showDatePicker(
       context: context,
-      initialDate: ekhlel ? _ekh : _tug,
-      firstDate: DateTime(now.year, now.month - 1),
+      initialDate: suuri.isBefore(ekhniiOgnoo) ? ekhniiOgnoo : suuri,
+      firstDate: ekhniiOgnoo,
       lastDate: DateTime(now.year + 1, 12, 31),
     );
     if (d == null) return;
@@ -276,6 +282,13 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
                       _tsagTug = const TimeOfDay(hour: 20, minute: 0);
                     }
                     _turul = t;
+                    // Илүү цагаас чөлөө/амралт руу шилжихэд өнгөрсөн огноо үлдэхгүй
+                    if (t.key != 'iluuTsag' && t.key != 'nukhunChuluu') {
+                      final n = DateTime.now();
+                      final unuudur = DateTime(n.year, n.month, n.day);
+                      if (_ekh.isBefore(unuudur)) _ekh = unuudur;
+                      if (_tug.isBefore(_ekh)) _tug = _ekh;
+                    }
                   });
                 }
               },
