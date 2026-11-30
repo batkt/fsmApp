@@ -19,6 +19,8 @@ class KhuseltTurul {
 
 const khuseltTurluud = [
   KhuseltTurul('chuluu', 'Чөлөө', 'Цагаар чөлөө авах', Icons.schedule_rounded, 'Ажиллаагүй'),
+  // Зөвхөн "Нөхөн чөлөө авах" эрхтэй ажилтанд харагдана
+  KhuseltTurul('nukhunChuluu', 'Нөхөн чөлөө', 'Цалингаас хасагдахгүй чөлөө', Icons.event_available_rounded, 'Ажиллаагүй'),
   KhuseltTurul('iluuTsag', 'Илүү цаг', 'Ажлын цагаас гадуур ажилласан', Icons.more_time_rounded, 'Илүү ажилласан'),
   KhuseltTurul('eelj', 'Ээлжийн амралт', 'Хоногоор амрах', Icons.beach_access_rounded, 'Амралт'),
   KhuseltTurul('uvchiin', 'Өвчтэй', 'Эмнэлгийн чөлөө', Icons.healing_rounded, 'Амралт'),
@@ -40,7 +42,8 @@ const eeljKhaaltaiTailbar = 'Энэ онд ээлжийн амралтаа ав�
 
 /// Төрөл сонгох доод цонх (бүлэглэсэн жагсаалт). [eeljKhaalttai] бол
 /// ээлжийн амралтыг сонгох боломжгүй (саарал, шалтгаантай).
-Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context, {KhuseltTurul? odoo, bool eeljKhaalttai = false}) {
+Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context,
+    {KhuseltTurul? odoo, bool eeljKhaalttai = false, bool nukhunErkhtei = false}) {
   FocusManager.instance.primaryFocus?.unfocus();
   final c = context.colors;
   return showModalBottomSheet<KhuseltTurul>(
@@ -54,6 +57,7 @@ Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context, {KhuseltTurul? o
     builder: (ctx) {
       final bulguud = <String, List<KhuseltTurul>>{};
       for (final t in khuseltTurluud) {
+        if (t.key == 'nukhunChuluu' && !nukhunErkhtei) continue;
         bulguud.putIfAbsent(t.buleg, () => []).add(t);
       }
       return SafeArea(
@@ -125,10 +129,15 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
   bool _eeljKhaalttai = false;
   /// Барилгын тохиргоо: ekhen | suul (сарын эхэн/сүүлд олгоно)
   String? _munguOlgokh;
+  /// "Нөхөн чөлөө авах" эрхтэй эсэх (төрөл сонгох цонхонд харуулах)
+  bool _nukhunErkhtei = false;
 
   @override
   void initState() {
     super.initState();
+    IrtsService.nukhunChuluuErkhtei().then((v) {
+      if (mounted) setState(() => _nukhunErkhtei = v);
+    });
     IrtsService.miniiKhuseltuud().then((l) {
       if (!mounted) return;
       setState(() => _eeljKhaalttai = eeljiinAmraltAvsan(l));
@@ -206,13 +215,14 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
           duusakhTsag: _t(_tsagTug),
           tailbar: _tailbar.text.trim(),
         );
-      } else if (_turul.key == 'chuluu') {
+      } else if (_turul.key == 'chuluu' || _turul.key == 'nukhunChuluu') {
         await IrtsService.chuluuKhuseltIlgeeye(
           ognoo: _ekh,
           duusakhOgnoo: _tug,
           ekhlekhTsag: _t(_tsagEkh),
           duusakhTsag: _t(_tsagTug),
           tailbar: _tailbar.text.trim(),
+          nukhun: _turul.key == 'nukhunChuluu',
         );
       } else {
         await IrtsService.amraltKhuseltIlgeeye(
@@ -238,7 +248,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
     final c = context.colors;
     final iluu = _turul.key == 'iluuTsag';
     // Чөлөө, илүү цаг хоёулаа цагаар (илүү цаг нэг өдөр)
-    final chuluu = _turul.key == 'chuluu' || iluu;
+    final chuluu = _turul.key == 'chuluu' || _turul.key == 'nukhunChuluu' || iluu;
     return Scaffold(
       backgroundColor: c.loginBackground,
       appBar: const GradientTolgoi(garchig: 'Хүсэлт илгээх', khonkh: false),
@@ -256,7 +266,8 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
             _Kart(
               onTap: () async {
                 _nuukh();
-                final t = await khuseltTurulSongokh(context, odoo: _turul, eeljKhaalttai: _eeljKhaalttai);
+                final t = await khuseltTurulSongokh(context,
+                    odoo: _turul, eeljKhaalttai: _eeljKhaalttai, nukhunErkhtei: _nukhunErkhtei);
                 if (t != null) {
                   setState(() {
                     // Илүү цаг ихэвчлэн ажлын дараа — анхны цагийг 18:00–20:00

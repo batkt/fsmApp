@@ -202,7 +202,10 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _khuseltIlgeekh() async {
-    final turul = await khuseltTurulSongokh(context, eeljKhaalttai: eeljiinAmraltAvsan(_khuseltuud));
+    final nukhunErkhtei = await IrtsService.nukhunChuluuErkhtei();
+    if (!mounted) return;
+    final turul = await khuseltTurulSongokh(context,
+        eeljKhaalttai: eeljiinAmraltAvsan(_khuseltuud), nukhunErkhtei: nukhunErkhtei);
     if (turul == null || !mounted) return;
     final ilgeesen = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => KhuseltIlgeekhScreen(turul: turul)),
@@ -895,7 +898,7 @@ class _KhuseltMur extends StatelessWidget {
   final Map h;
 
   String get _ner {
-    if (h['turulKhuselt'] == 'chuluu') return 'Чөлөө';
+    if (h['turulKhuselt'] == 'chuluu') return h['nukhunEsekh'] == true ? 'Нөхөн чөлөө' : 'Чөлөө';
     if (h['turulKhuselt'] == 'iluuTsag') return 'Илүү цаг';
     return h['turul'] == 'uvchiin' ? 'Өвчтэй' : 'Ээлжийн амралт';
   }

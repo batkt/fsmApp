@@ -470,7 +470,7 @@ class _KhuseltKart extends StatelessWidget {
   final VoidCallback? onTatgalzakh;
 
   String get _turul {
-    if (h['turulKhuselt'] == 'chuluu') return 'Чөлөө';
+    if (h['turulKhuselt'] == 'chuluu') return h['nukhunEsekh'] == true ? 'Нөхөн чөлөө' : 'Чөлөө';
     if (h['turulKhuselt'] == 'iluuTsag') return 'Илүү цаг';
     return h['turul'] == 'uvchiin' ? 'Өвчтэй' : 'Ээлжийн амралт';
   }
