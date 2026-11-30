@@ -1,3 +1,4 @@
+import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -261,7 +262,8 @@ class _NuurScreenState extends State<NuurScreen> {
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
                             ),
-                            child: CircleAvatar(
+                            child: AjiltanZurag(
+                              id: IrtsService.ajiltan?.id,
                               radius: 21,
                               backgroundColor: Colors.white.withValues(alpha: 0.2),
                               child: Text(

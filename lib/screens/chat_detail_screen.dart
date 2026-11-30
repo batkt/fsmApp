@@ -1,3 +1,4 @@
+import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 import '../models/chat_model.dart';
 import '../services/api_service.dart';
@@ -138,14 +139,13 @@ class _ChatDetailScreenState extends State<ChatDetailScreen>
                     final member = _members[index];
                     return ListTile(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 0),
-                      leading: CircleAvatar(
+                      leading: AjiltanZurag(
+                        id: member['id'],
+                        ner: member['name'] ?? '',
                         backgroundColor: c.brandGreen.withOpacity(0.15),
-                        child: Text(
-                          member['name']![0].toUpperCase(),
-                          style: TextStyle(
-                            color: c.brandGreen,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        textStyle: TextStyle(
+                          color: c.brandGreen,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       title: Text(member['name']!,

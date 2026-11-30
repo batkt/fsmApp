@@ -1,3 +1,4 @@
+import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 
 import '../services/irts_service.dart';
@@ -431,11 +432,12 @@ class _AjiltanMur extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(border: suuliin ? null : Border(bottom: BorderSide(color: c.border))),
       child: Row(children: [
-        CircleAvatar(
+        AjiltanZurag(
+          id: ajiltan['_id']?.toString(),
+          ner: ner,
           radius: 19,
           backgroundColor: ungu.withValues(alpha: 0.14),
-          child: Text(ner.isEmpty ? '?' : ner[0].toUpperCase(),
-              style: TextStyle(fontWeight: FontWeight.w500, color: ungu)),
+          textStyle: TextStyle(fontWeight: FontWeight.w500, color: ungu),
         ),
         const SizedBox(width: 12),
         Expanded(

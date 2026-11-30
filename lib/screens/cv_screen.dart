@@ -1,3 +1,4 @@
+import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -108,6 +109,7 @@ class _CvScreenState extends State<CvScreen> {
     setState(() => _zuragOruulj = true);
     try {
       final ner = await IrtsService.miniiZuragOruulya(await file.readAsBytes());
+      AjiltanZurag.shinechlekh(IrtsService.ajiltan?.id);
       if (!mounted) return;
       setState(() => _ajiltan = {..._ajiltan, 'zurgiinNer': ner});
       AppToast.show(context, 'Зураг шинэчлэгдлээ', icon: Icons.check_circle_rounded, color: _nogoon);

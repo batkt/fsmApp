@@ -1,3 +1,4 @@
+import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1000,13 +1001,12 @@ class _ChatScreenState extends State<ChatScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             if (!isMine) ...[
-              CircleAvatar(
+              AjiltanZurag(
+                id: msg.ajiltniiId,
+                ner: msg.ajiltniiNer,
                 radius: 14,
                 backgroundColor: c.brandGreen.withOpacity(0.15),
-                child: Text(
-                  msg.ajiltniiNer.isNotEmpty ? msg.ajiltniiNer[0].toUpperCase() : '?',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c.brandGreen),
-                ),
+                textStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c.brandGreen),
               ),
               const SizedBox(width: 8),
             ],
@@ -1158,18 +1158,15 @@ class _ChatScreenState extends State<ChatScreen> {
             // Avatar for mine
             if (isMine) ...[
               const SizedBox(width: 8),
-              CircleAvatar(
+              AjiltanZurag(
+                id: msg.ajiltniiId,
+                ner: msg.ajiltniiNer.isNotEmpty ? msg.ajiltniiNer : 'Б',
                 radius: 14,
                 backgroundColor: c.brandGreen,
-                child: Text(
-                  msg.ajiltniiNer.isNotEmpty
-                      ? msg.ajiltniiNer[0].toUpperCase()
-                      : 'Б',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
+                textStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
                 ),
               ),
             ],
@@ -1330,16 +1327,15 @@ class _ChatScreenState extends State<ChatScreen> {
                     final uid = seenUserIds[i];
                     final name = namesMap[uid] ?? 'Үл мэдэгдэх хэрэглэгч';
                     return ListTile(
-                      leading: CircleAvatar(
+                      leading: AjiltanZurag(
+                        id: uid,
+                        ner: name,
                         radius: 16,
                         backgroundColor: c.brandGreen.withOpacity(0.1),
-                        child: Text(
-                          name[0].toUpperCase(),
-                          style: TextStyle(
-                            color: c.brandGreen,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        textStyle: TextStyle(
+                          color: c.brandGreen,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       title: Text(

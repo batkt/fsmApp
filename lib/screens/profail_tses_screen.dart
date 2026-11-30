@@ -1,3 +1,4 @@
+import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -138,7 +139,8 @@ class _ProfailTsesScreenState extends State<ProfailTsesScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 2),
                     ),
-                    child: CircleAvatar(
+                    child: AjiltanZurag(
+                      id: IrtsService.ajiltan?.id,
                       radius: 34,
                       backgroundColor: Colors.white.withValues(alpha: 0.2),
                       child: Text(
