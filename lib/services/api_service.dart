@@ -135,6 +135,23 @@ class ApiService {
   // ── Internal ──
 
   static ApiResult _parse(http.Response res) {
+    // fsmBack 401 + kod → токен дууссан/хүчингүй: автоматаар гаргана
+    if (res.statusCode == 401) {
+      try {
+        final d = json.decode(res.body);
+        final kod = d is Map ? d['kod'] : null;
+        if (kod == 'TOKEN_DUUSSAN') {
+          AuthService.tokenAldaa('khugatsaa');
+        } else if (kod == 'TOKEN_KHUCHINGUI') {
+          AuthService.tokenAldaa('khuchingui');
+        }
+      } catch (_) {}
+      if (AuthService.tokenDuussan) AuthService.tokenAldaa('khugatsaa');
+    }
+    return _parseKhariu(res);
+  }
+
+  static ApiResult _parseKhariu(http.Response res) {
     try {
       // Handle empty response body
       if (res.body.isEmpty) {

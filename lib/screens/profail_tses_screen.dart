@@ -7,11 +7,10 @@ import '../services/biometric_service.dart';
 import '../services/irts_service.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
-import 'ajlyn_khuvaari_screen.dart';
 import 'faq_screen.dart';
 import 'irts_tailan_screen.dart';
 import 'zuvshuurul_screen.dart';
-import '../widgets/gradient_tolgoi.dart';
+import 'cv_screen.dart';
 
 const _brand = Color(0xFFF18F02);
 
@@ -176,10 +175,9 @@ class _ProfailTsesScreenState extends State<ProfailTsesScreen> {
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _Buleg(children: [
-              _Mur(icon: Icons.person_rounded, iconUngu: const Color(0xFFF6B003), ner: 'Хувийн мэдээлэл', onTap: () => _neey(const _KhuviinMedeelel())),
+              _Mur(icon: Icons.person_rounded, iconUngu: const Color(0xFFF6B003), ner: 'Хувийн мэдээлэл', onTap: () => _neey(const CvScreen())),
               if (widget.irtsKharagdakh) ...[
-                _Mur(icon: Icons.bar_chart_rounded, iconUngu: const Color(0xFF10B981), ner: 'Ажлын тайлан', onTap: () => _neey(const IrtsTailanScreen())),
-                _Mur(icon: Icons.event_note_rounded, iconUngu: const Color(0xFFF59E0B), ner: 'Ажлын хуваарь', onTap: () => _neey(const AjlynKhuvaariScreen())),
+                _Mur(icon: Icons.bar_chart_rounded, iconUngu: const Color(0xFF10B981), ner: 'Ирцийн тайлан', onTap: () => _neey(const IrtsTailanScreen())),
               ],
             ]),
             const _BulgiinNer('Тохиргоо'),
@@ -370,43 +368,6 @@ class _Mur extends StatelessWidget {
       title: Text(ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: ungu ?? c.primary)),
       subtitle: tailbar == null ? null : Text(tailbar!, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
       trailing: trailing ?? (onTap == null ? null : Icon(Icons.chevron_right_rounded, color: c.mutedForeground)),
-    );
-  }
-}
-
-/// Хувийн мэдээлэл (зөвхөн харах)
-class _KhuviinMedeelel extends StatelessWidget {
-  const _KhuviinMedeelel();
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final u = AuthService.currentUser;
-    final murnuud = <(String, String)>[
-      ('Овог', u?.ovog ?? ''),
-      ('Нэр', u?.ner ?? ''),
-      ('Регистр', u?.register ?? ''),
-      ('Утас', u?.utas ?? ''),
-      ('Албан тушаал', u?.albanTushaal ?? ''),
-      ('Байгууллага', u?.baiguullagaNer ?? ''),
-      ('Эрх', u?.role ?? ''),
-    ].where((m) => m.$2.isNotEmpty).toList();
-    return Scaffold(
-      backgroundColor: c.loginBackground,
-      appBar: const GradientTolgoi(garchig: 'Хувийн мэдээлэл', khonkh: false),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        _Buleg(children: [
-          for (final m in murnuud)
-            ListTile(
-              title: Text(m.$1, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
-              subtitle: Text(m.$2, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
-            ),
-        ]),
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Text('Мэдээллээ засуулах бол удирдлагадаа хандана уу.',
-              style: TextStyle(fontSize: 13, color: c.mutedForeground)),
-        ),
-      ]),
     );
   }
 }

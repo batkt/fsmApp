@@ -103,6 +103,9 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   void initState() {
     super.initState();
+    // Автоматаар гарсан шалтгаан (токены хугацаа, идэвхгүй гэх мэт) — нэг удаа
+    _garaltiinShaltgaan = AuthService.garaltiinShaltgaan;
+    AuthService.garaltiinShaltgaan = null;
     _animCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
@@ -465,6 +468,39 @@ class _LoginScreenState extends State<LoginScreen>
     if (!_khudulguunKhasakh) _loopCtrl.repeat();
   }
 
+  String? _garaltiinShaltgaan;
+
+  Widget _garaltiinMedeelel(AppColorScheme c) {
+    const ungu = Color(0xFFF18F02);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: ungu.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ungu.withValues(alpha: 0.35)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 1),
+          child: Icon(Icons.info_outline_rounded, size: 18, color: ungu),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(_garaltiinShaltgaan!, style: TextStyle(fontSize: 13, height: 1.35, color: c.primary)),
+        ),
+        InkWell(
+          borderRadius: BorderRadius.circular(99),
+          onTap: () => setState(() => _garaltiinShaltgaan = null),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Icon(Icons.close_rounded, size: 16, color: c.mutedForeground),
+          ),
+        ),
+      ]),
+    );
+  }
+
   Widget _buildForm(AppColorScheme c) {
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     Widget shoshgo(String t) => Padding(
@@ -478,6 +514,7 @@ class _LoginScreenState extends State<LoginScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (_garaltiinShaltgaan != null) _garaltiinMedeelel(c),
             // Лого + систем
             Row(
               children: [

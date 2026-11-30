@@ -130,7 +130,7 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _khuseltIlgeekh() async {
-    final turul = await khuseltTurulSongokh(context);
+    final turul = await khuseltTurulSongokh(context, eeljKhaalttai: eeljiinAmraltAvsan(_khuseltuud));
     if (turul == null || !mounted) return;
     final ilgeesen = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => KhuseltIlgeekhScreen(turul: turul)),
@@ -342,10 +342,12 @@ class _DeedKhesek extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: Alignment.bottomCenter,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    // Том дугуй товч + импульс
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    // Бүртгэлийн карт: цаг + том товч (газрын зургийн тэмдэгт шиг дугуй биш)
                     _BurtgelTovch(
                       r: r,
                       gradient: gradient,
@@ -358,13 +360,18 @@ class _DeedKhesek extends StatelessWidget {
                       impuls: impuls,
                       onTap: onTap,
                     ),
-                    if (tailbar != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-                        child: Text(tailbar, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                    if (tailbar != null) ...[
+                      const SizedBox(height: 8),
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                          child: Text(tailbar, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                        ),
                       ),
+                    ],
                   ]),
+                ),
                 ),
               ),
             ),
@@ -405,116 +412,114 @@ class _BurtgelTovch extends StatefulWidget {
 class _BurtgelTovchState extends State<_BurtgelTovch> {
   bool _darsan = false;
 
+  static const _garag = ['Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба', 'Ням'];
+
   @override
   Widget build(BuildContext context) {
-    final r = widget.r;
+    final c = context.colors;
     final ungu = widget.ungu;
+    final odoo = DateTime.now();
     return Semantics(
       button: true,
       enabled: widget.idevkhtei,
       label: widget.ner,
-      child: GestureDetector(
-        onTapDown: widget.idevkhtei ? (_) => setState(() => _darsan = true) : null,
-        onTapCancel: () => setState(() => _darsan = false),
-        onTapUp: (_) => setState(() => _darsan = false),
-        onTap: widget.idevkhtei
-            ? () {
-                HapticFeedback.mediumImpact();
-                widget.onTap();
-              }
-            : null,
-        child: SizedBox(
-          width: r * 2.6,
-          height: r * 2.6,
-          child: AnimatedBuilder(
-            animation: widget.impuls,
-            builder: (_, __) => Stack(alignment: Alignment.center, children: [
-              // Гадна зөөлөн долгио
-              if (widget.idevkhtei)
-                for (final k in [0.0, 0.5])
-                  Builder(builder: (_) {
-                    final q = (widget.impuls.value + k) % 1;
-                    final d = r * 2 * (1 + q * 0.28);
-                    return Container(
-                      width: d,
-                      height: d,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: ungu.withValues(alpha: 0.35 * (1 - q)), width: 2),
-                        color: ungu.withValues(alpha: 0.10 * (1 - q)),
-                      ),
-                    );
-                  }),
-              // Цагаан хүрээ (газрын зураг дээр тод харагдана)
-              Container(
-                width: r * 2 + 14,
-                height: r * 2 + 14,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: ungu.withValues(alpha: widget.idevkhtei ? 0.35 : 0.12),
-                      blurRadius: 28,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
+        decoration: BoxDecoration(
+          color: c.cardBackground,
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 24, offset: const Offset(0, 10)),
+          ],
+        ),
+        child: Row(children: [
+          // Цаг, огноо
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(widget.tsag,
+                  style: TextStyle(
+                    fontSize: 32,
+                    height: 1.1,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.5,
+                    color: c.primary,
+                    fontFeatures: _tabular,
+                  )),
+              const SizedBox(height: 2),
+              Text('${_garag[odoo.weekday - 1]}, ${odoo.month}-р сарын ${odoo.day}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          // Үйлдлийн товч
+          GestureDetector(
+            onTapDown: widget.idevkhtei ? (_) => setState(() => _darsan = true) : null,
+            onTapCancel: () => setState(() => _darsan = false),
+            onTapUp: (_) => setState(() => _darsan = false),
+            onTap: widget.idevkhtei
+                ? () {
+                    HapticFeedback.mediumImpact();
+                    widget.onTap();
+                  }
+                : null,
+            child: AnimatedScale(
+              scale: _darsan ? 0.95 : 1,
+              duration: const Duration(milliseconds: 120),
+              curve: Curves.easeOut,
+              child: AnimatedBuilder(
+                animation: widget.impuls,
+                builder: (_, child) => Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: widget.idevkhtei
+                        ? [
+                            BoxShadow(
+                              color: ungu.withValues(alpha: 0.25 + 0.20 * (1 - (widget.impuls.value - 0.5).abs() * 2)),
+                              blurRadius: 18,
+                              offset: const Offset(0, 6),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: child,
                 ),
-              ),
-              AnimatedScale(
-                scale: _darsan ? 0.93 : 1,
-                duration: const Duration(milliseconds: 120),
-                curve: Curves.easeOut,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
-                  width: r * 2,
-                  height: r * 2,
+                  height: 64,
+                  constraints: const BoxConstraints(minWidth: 132),
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: widget.gradient,
-                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: widget.gradient),
                   ),
                   child: widget.burtgej
                       ? const Center(
                           child: SizedBox(
-                            width: 30,
-                            height: 30,
-                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.6),
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4),
                           ),
                         )
-                      : Padding(
-                          padding: EdgeInsets.all(r * 0.18),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              Container(
-                                padding: EdgeInsets.all(r * 0.1),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.2),
-                                ),
-                                child: Icon(widget.ikon, color: Colors.white, size: r * 0.36),
-                              ),
-                              SizedBox(height: r * 0.08),
-                              Text(widget.ner,
-                                  style: TextStyle(fontSize: r * 0.21, fontWeight: FontWeight.w500, color: Colors.white)),
-                              Text(widget.tsag,
-                                  style: TextStyle(
-                                    fontSize: r * 0.16,
-                                    color: Colors.white.withValues(alpha: 0.8),
-                                    fontFeatures: _tabular,
-                                  )),
-                            ]),
+                      : Row(mainAxisSize: MainAxisSize.min, children: [
+                          Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(widget.ikon, color: Colors.white, size: 20),
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Text(widget.ner,
+                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: Colors.white)),
+                        ]),
                 ),
               ),
-            ]),
+            ),
           ),
-        ),
+        ]),
       ),
     );
   }
@@ -819,11 +824,12 @@ class _KhuseltMur extends StatelessWidget {
 
   String get _ner {
     if (h['turulKhuselt'] == 'chuluu') return 'Чөлөө';
+    if (h['turulKhuselt'] == 'iluuTsag') return 'Илүү цаг';
     return h['turul'] == 'uvchiin' ? 'Өвчтэй' : 'Ээлжийн амралт';
   }
 
   String get _khugatsaa {
-    if (h['turulKhuselt'] == 'chuluu') {
+    if (h['turulKhuselt'] == 'chuluu' || h['turulKhuselt'] == 'iluuTsag') {
       final a = ognooUnshikh(h['ognoo']);
       final b = ognooUnshikh(h['duusakhOgnoo']);
       if (a == null) return '';

@@ -72,6 +72,48 @@ Map? odriinKhuvaari(Map? barilga, DateTime udur) {
   return null;
 }
 
+/// Вэбийн hooks/useBayarOdor.js → bayarMurOldokh-тэй ижил: тухайн жилийн мөр
+/// жил бүр давтагддаг мөрөөс давамгайлна.
+Map? bayarMurOldokh(DateTime udur, List<Map<String, dynamic>> jagsaalt) {
+  final murnuud = jagsaalt.where((b) =>
+      (b['sar'] as num?)?.toInt() == udur.month &&
+      (b['odor'] as num?)?.toInt() == udur.day &&
+      (b['jil'] == null || (b['jil'] as num?)?.toInt() == udur.year));
+  for (final m in murnuud) {
+    if (m['jil'] != null) return m;
+  }
+  return murnuud.isEmpty ? null : murnuud.first;
+}
+
+/// Өдрийн ангилал — вэбийн Жилийн календарийн getOdoriinAngilal-тэй ижил дүрэм.
+/// angilal: ajil | hagas | amralt | bayar; khuvaari: тухайн өдрийн ажлын цаг (байвал)
+({String angilal, String? ner, Map? khuvaari}) odriinAngilal(
+  Map? barilga,
+  DateTime udur,
+  List<Map<String, dynamic>> bayaruud,
+) {
+  final garagiinKhuvaari = odriinKhuvaari(barilga, udur);
+  // Амралтын гарагт нөхөн ажиллах бол барилгын эхний хуваарийн цагийг авна
+  final anyKhuvaari = garagiinKhuvaari ??
+      (asArray(barilga?['ajillakhUdruud']).isNotEmpty ? asArray(barilga?['ajillakhUdruud']).first : null);
+  final mur = bayarMurOldokh(udur, bayaruud);
+  final ner = (mur?['ner'] as String?)?.trim();
+  if (mur != null) {
+    switch (mur['turul']) {
+      case 'ajillana':
+        return (angilal: 'ajil', ner: (ner?.isNotEmpty ?? false) ? ner : 'Нөхөн ажиллах өдөр', khuvaari: anyKhuvaari);
+      case 'hagas':
+        return (angilal: 'hagas', ner: (ner?.isNotEmpty ?? false) ? ner : 'Хагас ажлын өдөр', khuvaari: anyKhuvaari);
+      case 'amralt':
+        return (angilal: 'amralt', ner: (ner?.isNotEmpty ?? false) ? ner : 'Амралтын өдөр', khuvaari: null);
+      default:
+        return (angilal: 'bayar', ner: (ner?.isNotEmpty ?? false) ? ner : 'Баярын өдөр', khuvaari: null);
+    }
+  }
+  if (garagiinKhuvaari == null) return (angilal: 'amralt', ner: 'Амралтын өдөр', khuvaari: null);
+  return (angilal: 'ajil', ner: null, khuvaari: garagiinKhuvaari);
+}
+
 Map? chuluundGarsanChuluu(Map? mur, DateTime? khaakh) {
   final irsen = ognooUnshikh(mur?['irsenTsag']);
   final yawsan = ognooUnshikh(mur?['yawsanTsag']);
@@ -288,8 +330,41 @@ SarynDun khugatsaanyDunTootsoo(List<Map> irtsuud, Map? barilga, DateTime ekh, Da
 }
 
 /// 6450 → "107ц 30м"
+/// Хоцролтыг үргэлж минутаар (ж: 1276 мин)
+String minutTekst(int minut) => '$minut мин';
+
 String tsagMinutTekst(int minut) {
   final h = minut ~/ 60, m = minut % 60;
   if (h == 0) return '$mм';
   return m == 0 ? '$hц' : '$hц $mм';
+}
+
+
+/// Хос цалингийн 2 үе шат — irtsBack services/fondTsagTootsoolol.js
+/// davkharKhugatsaaTseverAvya-тай ижил дүрэм ([ekh, tug) хэлбэрээр, tug-гүй).
+/// Тохиргоогүй бол сарыг 1–15, 16–сүүл гэж хоёр хуваана.
+/// буцаах: [(ner, ekh, tug)] — tug нь дараагийн өдөр (оролцохгүй)
+List<(String, DateTime, DateTime)> tsalingiinUeShat(int jil, int sar, Map? barilga) {
+  final t = barilga?['tokhirgoo'] as Map? ?? const {};
+  final ehnii = (t['ehniiTsalinOgnoo'] as num?)?.toInt();
+  final suuliin = (t['suuliinTsalinOgnoo'] as num?)?.toInt();
+  if (ehnii == null || suuliin == null || ehnii == suuliin) {
+    return [
+      ('1–15', DateTime(jil, sar, 1), DateTime(jil, sar, 16)),
+      ('16–сүүл', DateTime(jil, sar, 16), DateTime(jil, sar + 1, 1)),
+    ];
+  }
+  int tushaa(int j, int s, int o) {
+    final urt = DateTime(j, s + 1, 0).day;
+    return o < 1 ? 1 : (o > urt ? urt : o);
+  }
+  final ehniiOdor = tushaa(jil, sar, ehnii);
+  final p1Sar = suuliin < ehnii ? DateTime(jil, sar) : DateTime(jil, sar - 1);
+  final p1Ekh = DateTime(p1Sar.year, p1Sar.month, tushaa(p1Sar.year, p1Sar.month, suuliin));
+  final p2Sar = suuliin > ehnii ? DateTime(jil, sar) : DateTime(jil, sar + 1);
+  final p2Tug = DateTime(p2Sar.year, p2Sar.month, tushaa(p2Sar.year, p2Sar.month, suuliin));
+  return [
+    ('Эхний цалин', p1Ekh, DateTime(jil, sar, ehniiOdor)),
+    ('Сүүлийн цалин', DateTime(jil, sar, ehniiOdor), p2Tug),
+  ];
 }

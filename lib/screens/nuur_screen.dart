@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
 import '../services/irts_service.dart';
@@ -9,6 +10,9 @@ import '../utils/irts_logic.dart';
 import '../widgets/medegdel_khonkh.dart';
 import 'irts_tailan_screen.dart';
 import 'profail_tses_screen.dart';
+import 'cv_screen.dart';
+import 'ajlyn_tailan_screen.dart';
+import '../utils/cv_khuvi.dart';
 
 const _brand = Color(0xFFF18F02);
 
@@ -46,7 +50,52 @@ class _NuurScreenState extends State<NuurScreen> {
   int? _khuleegdejBui;
   int? _idevkhteiDaalgavar;
   List<ApiTask>? _ajluud;
+  /// Хувийн мэдээллийн (CV) бөглөлтийн хувь, дутуу заавал хэсгүүд
+  int? _cvKhuvi;
+  List<String> _cvDutuu = const [];
+  /// Хэрэглэгч сануулгыг нуусан эсэх (>=50% ба заавал хэсэг бөглөсөн үед л хүчинтэй)
+  bool _cvSanuulgaNuusan = false;
+  static const _cvNuusanTulkhuur = 'cvSanuulgaNuusan';
   bool _achaallaj = true;
+
+  bool get _cvNuukhBololtoi => (_cvKhuvi ?? 0) >= 50 && _cvDutuu.isEmpty;
+
+  bool get _cvSanuulgaKharuulakh =>
+      _cvKhuvi != null &&
+      (_cvDutuu.isNotEmpty || _cvKhuvi! < 100) &&
+      !(_cvSanuulgaNuusan && _cvNuukhBololtoi);
+
+  Future<void> _cvSanuulgaNuuya() async {
+    if (!_cvNuukhBololtoi) {
+      final shaardlaga = [
+        if ((_cvKhuvi ?? 0) < 50) 'мэдээллээ 50%-аас дээш бөглөх',
+        if (_cvDutuu.isNotEmpty) 'заавал хэсгийг бөглөх (${_cvDutuu.join(', ')})',
+      ];
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text('Нуух боломжгүй. Та ${shaardlaga.join(', ')} шаардлагатай.'),
+          action: SnackBarAction(label: 'Бөглөх', onPressed: _cvNeey),
+        ));
+      return;
+    }
+    setState(() => _cvSanuulgaNuusan = true);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_cvNuusanTulkhuur, true);
+  }
+
+  Future<void> _cvNeey() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CvScreen()));
+    _ayulgui(() async {
+      final a = await IrtsService.miniiCv();
+      if (mounted) {
+        setState(() {
+          _cvKhuvi = cvNiitKhuvi(a);
+          _cvDutuu = cvZaavalDutuu(a);
+        });
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -68,6 +117,15 @@ class _NuurScreenState extends State<NuurScreen> {
       await _ayulgui(() async => _barilga = await IrtsService.barilgaAvya());
     }
     await Future.wait([
+      _ayulgui(() async {
+        final a = await IrtsService.miniiCv();
+        _cvKhuvi = cvNiitKhuvi(a);
+        _cvDutuu = cvZaavalDutuu(a);
+      }),
+      _ayulgui(() async {
+        final prefs = await SharedPreferences.getInstance();
+        _cvSanuulgaNuusan = prefs.getBool(_cvNuusanTulkhuur) ?? false;
+      }),
       if (widget.irtsKharagdakh && IrtsService.barilgiinId != null) ...[
         _ayulgui(() async => _sarynIrts = await IrtsService.sarynIrts(DateTime(now.year, now.month))),
         _ayulgui(() async {
@@ -134,6 +192,14 @@ class _NuurScreenState extends State<NuurScreen> {
         _Uilchilgee(Icons.checklist_rounded, 'Даалгавар', const [Color(0xFF60A5FA), Color(0xFF2563EB)],
             () => widget.onModulNeey('Даалгавар'),
             too: _idevkhteiDaalgavar ?? 0),
+      if (widget.irtsKharagdakh || widget.daalgavarKharagdakh)
+        _Uilchilgee(Icons.assessment_rounded, 'Ажлын тайлан', const [Color(0xFFF472B6), Color(0xFFDB2777)],
+            () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => AjlynTailanScreen(
+                    irtsKharagdakh: widget.irtsKharagdakh,
+                    daalgavarKharagdakh: widget.daalgavarKharagdakh,
+                  ),
+                ))),
       if (widget.tsalinKharagdakh)
         _Uilchilgee(Icons.account_balance_wallet_rounded, 'Цалин', const [Color(0xFFA78BFA), Color(0xFF7C3AED)],
             () => widget.onModulNeey('Цалин')),
@@ -155,6 +221,10 @@ class _NuurScreenState extends State<NuurScreen> {
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
+            // Толгой + картуудыг НЭГ Column-д: картууд Transform-оор толгой руу
+            // давхардаж байгаа тул тусдаа ListView мөр байвал давхардсан хэсэг
+            // (сум, гарчиг) дарагддаггүй байсан.
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // ── Градиент толгой ──
             Container(
               clipBehavior: Clip.antiAlias,
@@ -272,9 +342,15 @@ class _NuurScreenState extends State<NuurScreen> {
                               const SizedBox(height: 6),
                               _MiniStat(
                                 icon: Icons.schedule_rounded,
-                                ungu: const Color(0xFF10B981),
+                                ungu: const Color(0xFF16A34A),
                                 ner: 'Ажилласан',
                                 utga: _achaallaj ? '…' : tsagMinutTekst(dun.ajillasan),
+                              ),
+                              _MiniStat(
+                                icon: Icons.timelapse_rounded,
+                                ungu: const Color(0xFF7C5CFF),
+                                ner: 'Фонд цаг',
+                                utga: _achaallaj ? '…' : tsagMinutTekst(dun.khuvaart),
                               ),
                               _MiniStat(
                                 icon: Icons.event_available_rounded,
@@ -290,7 +366,7 @@ class _NuurScreenState extends State<NuurScreen> {
                                     ? '…'
                                     : dun.khotsorson == 0
                                         ? 'Байхгүй'
-                                        : tsagMinutTekst(dun.khotsorson),
+                                        : minutTekst(dun.khotsorson),
                               ),
                             ]),
                           ),
@@ -306,6 +382,16 @@ class _NuurScreenState extends State<NuurScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  // ── Хувийн мэдээлэл бөглөөгүй бол сануулга ──
+                  if (_cvSanuulgaKharuulakh) ...[
+                    _CvSanuulga(
+                      khuvi: _cvKhuvi!,
+                      dutuu: _cvDutuu,
+                      onTap: _cvNeey,
+                      onNuukh: _cvSanuulgaNuuya,
+                    ),
+                    const SizedBox(height: 18),
+                  ],
                   // ── Анхаарах зүйлс ──
                   // ── Ажил менежмент: өнөөдрийн ажлын самбар ──
                   if (widget.daalgavarKharagdakh) ...[
@@ -347,6 +433,7 @@ class _NuurScreenState extends State<NuurScreen> {
                 ]),
               ),
             ),
+            ]),
           ],
         ),
       ),
@@ -571,7 +658,7 @@ class _AjilKart extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _nogoon = Color(0xFF16A34A);
-  static const _tsenkher = Color(0xFF2563EB);
+  static const _tsenkher = Color(0xFFE67E00);
   static const _ulaan = Color(0xFFFC313F);
 
   static DateTime _udur(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -646,6 +733,80 @@ class _AjilKart extends StatelessWidget {
                   utga: ach ? '…' : (khetersen == 0 ? 'Байхгүй' : '$khetersen'),
                 ),
               ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Нүүр дээрх «Мэдээллээ бөглөнө үү» сануулга: явцын мөр + товч
+class _CvSanuulga extends StatelessWidget {
+  const _CvSanuulga({required this.khuvi, required this.dutuu, required this.onTap, required this.onNuukh});
+  final int khuvi;
+  final List<String> dutuu;
+  final VoidCallback onTap;
+  final VoidCallback onNuukh;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    // Жижиг, нэг мөрт сануулга (вебийн картын үсгийн хэмжээтэй ижил: 14 / 11)
+    return Material(
+      color: c.cardBackground,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _brand.withValues(alpha: 0.3)),
+          ),
+          child: Row(children: [
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(color: _brand.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+              child: const Icon(Icons.badge_rounded, size: 16, color: _brand),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Row(children: [
+                  Expanded(
+                    child: Text(khuvi == 0 ? 'Мэдээлэл бөглөгдөөгүй' : 'Таны мэдээлэл дутуу байна',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 14, color: c.primary)),
+                  ),
+                  Text('$khuvi%',
+                      style: const TextStyle(fontSize: 12, color: _brand,
+                          fontFeatures: [FontFeature.tabularFigures()])),
+                ]),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(value: khuvi / 100, minHeight: 3, backgroundColor: c.border, color: _brand),
+                ),
+                const SizedBox(height: 3),
+                Text(dutuu.isNotEmpty ? 'Заавал: ${dutuu.join(', ')}' : 'Бүрэн бөглөж мэдээллээ гүйцээгээрэй',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: c.mutedForeground)),
+              ]),
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, size: 18, color: _brand),
+            // Нуух: 50%-аас доош эсвэл заавал хэсэг дутуу бол шалтгааныг харуулна
+            InkResponse(
+              onTap: onNuukh,
+              radius: 18,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Icon(Icons.close_rounded, size: 16, color: c.mutedForeground),
+              ),
             ),
           ]),
         ),

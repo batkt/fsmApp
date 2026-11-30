@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +22,20 @@ String _mungu(num? n) {
   return '${(n ?? 0) < 0 ? '−' : ''}$b';
 }
 
+/// Загварын текстийн {ner} {jil} {sar} {baiguullaga} орлуулагч
+String _orluulakh(String? tekst, Map<String, dynamic> t, String baiguullaga) => (tekst ?? '')
+    .replaceAll('{ner}', '${t['ajiltniiNer'] ?? ''}')
+    .replaceAll('{jil}', '${t['jil'] ?? ''}')
+    .replaceAll('{sar}', '${t['sar'] ?? ''}')
+    .replaceAll('{baiguullaga}', baiguullaga);
+
+Color? _hexUngu(String? hex) {
+  final h = (hex ?? '').replaceAll('#', '');
+  if (h.length != 6) return null;
+  final v = int.tryParse(h, radix: 16);
+  return v == null ? null : Color(0xFF000000 | v);
+}
+
 String _tsag(num? t) {
   final m = ((t ?? 0) * 60).round();
   return '${m ~/ 60}ц ${m % 60}м';
@@ -37,6 +54,12 @@ class _TsalinScreenState extends State<TsalinScreen> {
   bool _nuukh = false;
   bool _achaallaj = true;
   String? _aldaa;
+  /// Вэбээс тохируулсан задаргааны загвар (null бол анхдагч харагдац)
+  Map<String, dynamic>? _zagvar;
+  Uint8List? _logo;
+
+  /// Загварт тухайн мөрийг харуулах эсэх (тохируулаагүй бол бүгд харагдана)
+  bool _kh(String key) => (_zagvar?['muruud'] as Map?)?[key] != false;
 
   @override
   void initState() {
@@ -49,10 +72,21 @@ class _TsalinScreenState extends State<TsalinScreen> {
 
   Future<void> _achaallaya() async {
     try {
-      final list = await IrtsService.miniiTsalin();
+      final res = await Future.wait([IrtsService.miniiTsalin(), IrtsService.tsalinZagvar()]);
+      final list = res[0] as List<Map<String, dynamic>>;
+      final zagvar = res[1] as Map<String, dynamic>?;
+      Uint8List? logo;
+      final logoStr = zagvar?['logo']?.toString() ?? '';
+      if (logoStr.contains('base64,')) {
+        try {
+          logo = base64Decode(logoStr.split('base64,').last);
+        } catch (_) {}
+      }
       if (mounted) {
         setState(() {
           _list = list;
+          _zagvar = zagvar;
+          _logo = logo;
           _i = 0;
           _aldaa = null;
           _achaallaj = false;
@@ -79,6 +113,12 @@ class _TsalinScreenState extends State<TsalinScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = _list.isEmpty ? null : _list[_i];
+    final zUngu = _hexUngu(_zagvar?['unguu']?.toString()) ?? _brand;
+    final baiguullaga = _zagvar?['baiguullagiinNer']?.toString() ?? '';
+    final garchig = t == null ? '' : _orluulakh(_zagvar?['garchig']?.toString(), t, baiguullaga);
+    final orshil = t == null ? '' : _orluulakh(_zagvar?['orshil']?.toString(), t, baiguullaga).trim();
+    final khul = t == null ? '' : _orluulakh(_zagvar?['khulTekst']?.toString(), t, baiguullaga).trim();
+    final uridchilgaa = ((t?['uridchilgaa'] as num?) ?? 0);
     return Scaffold(
       backgroundColor: c.loginBackground,
       appBar: GradientTolgoi(garchig: 'Цалин'),
@@ -161,15 +201,47 @@ class _TsalinScreenState extends State<TsalinScreen> {
                         Container(
                           padding: const EdgeInsets.fromLTRB(20, 18, 12, 20),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFFF6B003), _brand, Color(0xFF4C3FC9)],
+                              // Загварын өнгөгүй бол хуучин градиент хэвээр
+                              colors: _zagvar == null
+                                  ? const [Color(0xFFF6B003), _brand, Color(0xFF4C3FC9)]
+                                  : [Color.lerp(Colors.white, zUngu, 0.8)!, zUngu, Color.lerp(zUngu, Colors.black, 0.3)!],
                             ),
                             borderRadius: BorderRadius.circular(24),
-                            boxShadow: [BoxShadow(color: _brand.withValues(alpha: 0.30), blurRadius: 20, offset: const Offset(0, 10))],
+                            boxShadow: [BoxShadow(color: zUngu.withValues(alpha: 0.30), blurRadius: 20, offset: const Offset(0, 10))],
                           ),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            if (_logo != null || garchig.isNotEmpty) ...[
+                              Row(children: [
+                                if (_logo != null) ...[
+                                  Container(
+                                    height: 32,
+                                    constraints: const BoxConstraints(maxWidth: 120),
+                                    padding: const EdgeInsets.all(3),
+                                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
+                                    child: Image.memory(_logo!, fit: BoxFit.contain),
+                                  ),
+                                  const SizedBox(width: 10),
+                                ],
+                                Expanded(
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    if (baiguullaga.isNotEmpty)
+                                      Text(baiguullaga,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.8))),
+                                    if (garchig.isNotEmpty)
+                                      Text(garchig,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontSize: 15, color: Colors.white)),
+                                  ]),
+                                ),
+                              ]),
+                              const SizedBox(height: 10),
+                            ],
                             Row(children: [
                               Expanded(
                                 child: Text('${t['jil']} оны ${t['sar']}-р сар · Гарт олгох',
@@ -197,7 +269,8 @@ class _TsalinScreenState extends State<TsalinScreen> {
                                     fontFeatures: _tabular,
                                   )),
                             ),
-                            const SizedBox(height: 14),
+                            if (_kh('undsen')) const SizedBox(height: 14),
+                            if (_kh('undsen'))
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               decoration: BoxDecoration(
@@ -215,8 +288,13 @@ class _TsalinScreenState extends State<TsalinScreen> {
                             ),
                           ]),
                         ),
+                        if (orshil.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(orshil, style: TextStyle(fontSize: 13.5, height: 1.4, color: c.mutedForeground)),
+                        ],
                         const SizedBox(height: 14),
                         // Цаг
+                        if (_kh('tsag')) ...[
                         Builder(builder: (_) {
                           final fond = (t['fondTsag'] as num?) ?? 0;
                           final ajillasan = (t['ajillasanTsag'] as num?) ?? 0;
@@ -251,40 +329,63 @@ class _TsalinScreenState extends State<TsalinScreen> {
                           );
                         }),
                         const SizedBox(height: 14),
+                        ],
                         // Задаргаа
                         _Kart(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             _Garchig(icon: Icons.add_circle_rounded, ner: 'Цалин, нэмэгдэл', ungu: const Color(0xFF059669)),
                             _Mur(ner: 'Бодогдсон цалин', utga: _u(t['bodogdsonTsalin'])),
-                            if (((t['iluuTsagiinTsalin'] as num?) ?? 0) > 0)
+                            if (_kh('iluuTsag') && ((t['iluuTsagiinTsalin'] as num?) ?? 0) > 0)
                               _Mur(ner: 'Илүү цагийн цалин', utga: '+${_u(t['iluuTsagiinTsalin'])}', ungu: const Color(0xFF059669)),
+                            if (_kh('nemegdel'))
                             for (final n in (t['nemegdeluud'] as List? ?? []))
                               _Mur(ner: n['ner'].toString(), utga: '+${_u(n['dun'])}', ungu: const Color(0xFF059669)),
                             _Mur(ner: 'Олговол зохих', utga: _u(t['olgovolZokhikh']), zuraastai: true),
                             const SizedBox(height: 10),
                             _Garchig(icon: Icons.remove_circle_rounded, ner: 'Суутгал', ungu: const Color(0xFFE5484D)),
-                            if (((t['khotsroltSuutgal'] as num?) ?? 0) > 0)
+                            if (_kh('khotsrolt') && ((t['khotsroltSuutgal'] as num?) ?? 0) > 0)
                               _Mur(ner: 'Хоцролтын суутгал', utga: '−${_u(t['khotsroltSuutgal'])}', ungu: const Color(0xFFE5484D)),
-                            _Mur(ner: 'НДШ', utga: '−${_u(t['ndsh'])}', ungu: const Color(0xFFE5484D)),
-                            _Mur(ner: 'ХХОАТ', utga: '−${_u(t['khkhoat'])}', ungu: const Color(0xFFE5484D)),
+                            if (_kh('ndsh'))
+                              _Mur(ner: 'НДШ', utga: '−${_u(t['ndsh'])}', ungu: const Color(0xFFE5484D)),
+                            if (_kh('khkhoat'))
+                              _Mur(ner: 'ХХОАТ', utga: '−${_u(t['khkhoat'])}', ungu: const Color(0xFFE5484D)),
+                            if (_kh('suutgal'))
                             for (final s in (t['suutgaluud'] as List? ?? []))
                               _Mur(ner: s['ner'].toString(), utga: '−${_u(s['dun'])}', ungu: const Color(0xFFE5484D)),
                             const SizedBox(height: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               decoration: BoxDecoration(
-                                color: _brand.withValues(alpha: 0.08),
+                                color: zUngu.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(children: [
                                 Text('Гарт олгох', style: TextStyle(fontSize: 15, color: c.primary)),
                                 const Spacer(),
                                 Text('${_u(t['gartOlgokh'])} ₮',
-                                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: _brand, fontFeatures: _tabular)),
+                                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: zUngu, fontFeatures: _tabular)),
                               ]),
                             ),
+                            if (_kh('uridchilgaa') && uridchilgaa > 0) ...[
+                              const SizedBox(height: 6),
+                              _Mur(ner: 'Урьдчилгаа (олгосон)', utga: _u(uridchilgaa)),
+                              _Mur(ner: 'Сүүл цалин (олгох)', utga: _u((t['suulTsalin'] as num?) ?? (t['gartOlgokh'] as num?)), tod: true),
+                            ],
                           ]),
                         ),
+                        if (khul.isNotEmpty || (_kh('batalsan') && t['batalsanTsag'] != null)) ...[
+                          const SizedBox(height: 12),
+                          if (khul.isNotEmpty)
+                            Text(khul, style: TextStyle(fontSize: 12.5, height: 1.4, color: c.mutedForeground)),
+                          if (_kh('batalsan') && t['batalsanTsag'] != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                'Баталсан: ${t['batalsanAjiltniiNer'] ?? 'нягтлан'} · ${t['batalsanTsag'].toString().substring(0, 10).replaceAll('-', '.')}',
+                                style: TextStyle(fontSize: 11.5, color: c.mutedForeground.withValues(alpha: 0.8)),
+                              ),
+                            ),
+                        ],
                       ],
                     ],
                   ),

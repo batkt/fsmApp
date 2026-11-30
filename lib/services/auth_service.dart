@@ -163,12 +163,70 @@ class AuthService {
   /// Whether the user is logged in
   static bool get isLoggedIn => _token != null && _currentUser != null;
 
+  // ── Автомат гаралт ──
+
+  static const garaltiinShaltgaanuud = {
+    'khugatsaa': 'Нэвтрэлтийн хугацаа (12 цаг) дууссан тул системээс автоматаар гарлаа. Дахин нэвтэрнэ үү.',
+    'khuchingui': 'Нэвтрэлтийн мэдээлэл хүчингүй болсон тул системээс гарлаа. Дахин нэвтэрнэ үү.',
+    'ajiltangui': 'Таны ажилтны бүртгэл олдсонгүй (устгагдсан эсвэл өөрчлөгдсөн) тул системээс гарлаа.',
+    'idevkhgui': '10 минут идэвхгүй байсан тул аюулгүй байдлын үүднээс системээс гарлаа.',
+  };
+
+  /// API давхарга (ApiService, IrtsService) токен дууссан/хүчингүй гэж
+  /// таньсан үед шалтгааны түлхүүрийг энд тавина — RootScreen сонсож гаргана.
+  static final automataarGarakh = ValueNotifier<String?>(null);
+
+  /// Нэвтрэх хуудсанд нэг удаа харуулах шалтгааны текст
+  static String? garaltiinShaltgaan;
+
+  static void tokenAldaa(String shaltgaanKey) {
+    if (!isLoggedIn || automataarGarakh.value != null) return;
+    automataarGarakh.value = shaltgaanKey;
+  }
+
+  /// JWT-ийн exp (задлах боломжгүй бол null)
+  static DateTime? tokenDuusakh(String? token) {
+    if (token == null) return null;
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return null;
+      final payload = json.decode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final exp = payload is Map ? payload['exp'] : null;
+      return exp is num ? DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static bool _duussan(String? token) {
+    final d = tokenDuusakh(token);
+    return d != null && !DateTime.now().isBefore(d);
+  }
+
+  /// FSM болон холбосон irts токены аль түрүүлж дуусах хугацаа
+  static DateTime? get ertDuusakh {
+    final a = tokenDuusakh(_token);
+    final b = tokenDuusakh(_irtsToken);
+    if (a == null) return b;
+    if (b == null) return a;
+    return a.isBefore(b) ? a : b;
+  }
+
+  static bool get tokenDuussan => _duussan(_token) || _duussan(_irtsToken);
+
   /// Attempt to restore a previous session from local storage
   /// Attempt to restore a previous session from local storage
   static Future<bool> restoreSession() async {
     final prefs = await _getPrefs();
     final savedToken = prefs.getString(_tokenKey);
     final savedUser = prefs.getString(_userKey);
+
+    // Хадгалсан токены хугацаа дууссан бол сэргээхгүй — шалтгааныг харуулна
+    if (savedToken != null && _duussan(savedToken)) {
+      await prefs.remove(_tokenKey);
+      garaltiinShaltgaan = garaltiinShaltgaanuud['khugatsaa'];
+      return false;
+    }
 
     if (savedToken != null && savedUser != null) {
       _token = savedToken;
@@ -286,6 +344,8 @@ class AuthService {
     final prefs = await _getPrefs();
     final savedToken = prefs.getString(_bioTokenKey);
     final savedUser = prefs.getString(_userKey);
+    // Хугацаа дууссан токеноор биометрээр нэвтрүүлэхгүй (нууц үгээр)
+    if (_duussan(savedToken)) return false;
 
     if (savedToken != null && savedUser != null) {
       _token = savedToken;
@@ -527,7 +587,9 @@ class AuthService {
 
   /// Logout: clear all stored session data
   /// Note: FCM token deactivation is handled in root_screen.dart to avoid circular dependency
-  static Future<void> logout() async {
+  static Future<void> logout({String? shaltgaanKey}) async {
+    garaltiinShaltgaan = shaltgaanKey == null ? null : garaltiinShaltgaanuud[shaltgaanKey];
+    automataarGarakh.value = null;
     _token = null;
     _currentUser = null;
     final prefs = await _getPrefs();

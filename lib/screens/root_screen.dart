@@ -28,29 +28,60 @@ class RootScreen extends StatefulWidget {
   State<RootScreen> createState() => _RootScreenState();
 }
 
-class _RootScreenState extends State<RootScreen> {
+class _RootScreenState extends State<RootScreen> with WidgetsBindingObserver {
   bool _isLoggedIn = false;
   bool _isCheckingSession = true;
   Timer? _inactivityTimer;
+  // Токены exp болоход автоматаар гаргах таймер
+  Timer? _tokenTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    AuthService.automataarGarakh.addListener(_tokenAldaaSonsokh);
     _checkSession();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    AuthService.automataarGarakh.removeListener(_tokenAldaaSonsokh);
     _inactivityTimer?.cancel();
+    _tokenTimer?.cancel();
     super.dispose();
+  }
+
+  // API токен дууссан/хүчингүй гэж хариулсан
+  void _tokenAldaaSonsokh() {
+    final key = AuthService.automataarGarakh.value;
+    if (key != null && _isLoggedIn) _handleLogout(key);
+  }
+
+  // Апп-ыг background-оос буцааж нээхэд (Timer зогссон байж болно) шалгана
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _tokenShalgakh();
+  }
+
+  void _tokenShalgakh() {
+    if (_isLoggedIn && AuthService.tokenDuussan) _handleLogout('khugatsaa');
+  }
+
+  void _tokenTimerEkhluulekh() {
+    _tokenTimer?.cancel();
+    final duusakh = AuthService.ertDuusakh;
+    if (duusakh == null) return;
+    final khuleekh = duusakh.difference(DateTime.now()) + const Duration(seconds: 1);
+    _tokenTimer = Timer(khuleekh.isNegative ? Duration.zero : khuleekh, _tokenShalgakh);
   }
 
   void _startTimer() {
     _inactivityTimer?.cancel();
     if (_isLoggedIn) {
       _inactivityTimer = Timer(const Duration(minutes: 10), () {
-        debugPrint('[AutoLogout] 15 mins of inactivity. Logging out...');
-        _handleLogout();
+        debugPrint('[AutoLogout] 10 mins of inactivity. Logging out...');
+        _handleLogout('idevkhgui');
       });
     }
   }
@@ -70,6 +101,7 @@ class _RootScreenState extends State<RootScreen> {
         // fsmBack irts токеныг ч хүлээн авдаг тул бүх хэрэглэгч FSM socket-той
         SocketService.connect();
         _startTimer();
+        _tokenTimerEkhluulekh();
       }
     }
   }
@@ -79,15 +111,23 @@ class _RootScreenState extends State<RootScreen> {
     // fsmBack irts токеныг ч хүлээн авдаг тул бүх хэрэглэгч FSM socket-той
     SocketService.connect();
     _startTimer();
+    _tokenTimerEkhluulekh();
   }
 
-  void _handleLogout() async {
+  /// [shaltgaanKey] — автоматаар гарсан шалтгаан (нэвтрэх хуудсанд харуулна);
+  /// хэрэглэгч өөрөө гарвал null.
+  void _handleLogout([String? shaltgaanKey]) async {
+    if (!_isLoggedIn) return;
     _inactivityTimer?.cancel();
+    _tokenTimer?.cancel();
     SocketService.disconnect();
     // Deactivate FCM token before logout (FSM болон irts хэрэглэгч хоёулаа бүртгүүлдэг)
     await FCMService.deactivateToken();
-    await AuthService.logout();
-    if (mounted) setState(() => _isLoggedIn = false);
+    await AuthService.logout(shaltgaanKey: shaltgaanKey);
+    if (!mounted) return;
+    // Нэвтэрсэн дэлгэцийн дээр нээгдсэн хуудсуудыг (push) хаана
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    setState(() => _isLoggedIn = false);
   }
 
   @override
@@ -182,6 +222,59 @@ class FsmModul {
 
 class _HomeShellState extends State<_HomeShell> {
   int _idx = 0;
+
+  /// Табын түүх: Нүүрээс Ирц/Даалгавар руу шилжсэний дараа буцах дохио
+  /// (Android back, iOS ирмэгээс шудрах) өмнөх таб руу буцаана.
+  final List<int> _tuukh = [];
+
+  void _tabSoliy(int i) {
+    if (i == _idx) return;
+    setState(() {
+      _tuukh.add(_idx);
+      _idx = i;
+    });
+  }
+
+  /// Буцах боломжтой бол буцаад true буцаана
+  bool _butsakh() {
+    if (_tuukh.isNotEmpty) {
+      setState(() => _idx = _tuukh.removeLast());
+      return true;
+    }
+    if (_idx != 0) {
+      setState(() => _idx = 0);
+      return true;
+    }
+    return false;
+  }
+
+  Widget _butsakhBoorulakh(Widget child) {
+    final butsajBolno = _tuukh.isNotEmpty || _idx != 0;
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    return PopScope(
+      canPop: !butsajBolno,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _butsakh();
+      },
+      child: Stack(children: [
+        child,
+        // iOS: зүүн ирмэгээс баруун тийш шудрахад өмнөх таб руу
+        if (ios && butsajBolno)
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 18,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (d) {
+                if ((d.primaryVelocity ?? 0) > 250) _butsakh();
+              },
+            ),
+          ),
+      ]),
+    );
+  }
   List<String> _moduliinNeruud = const [];
 
   List<FsmModul> _bukhModul = const [];
@@ -193,7 +286,7 @@ class _HomeShellState extends State<_HomeShell> {
   void _modulNeey(String ner) {
     final i = _moduliinNeruud.indexOf(ner);
     if (i >= 0) {
-      setState(() => _idx = i);
+      _tabSoliy(i);
       return;
     }
     for (final m in _bukhModul) {
@@ -217,7 +310,12 @@ class _HomeShellState extends State<_HomeShell> {
   }
 
   void _burtgelSoligdov() {
-    if (mounted) setState(() => _idx = 0);
+    if (mounted) {
+      setState(() {
+        _idx = 0;
+        _tuukh.clear();
+      });
+    }
   }
 
   @override
@@ -452,7 +550,7 @@ class _HomeShellState extends State<_HomeShell> {
 
     // iPad, Galaxy Fold (дэлгэж), хэвтээ утас: хажуугийн цэс
     if (ortgon) {
-      return Scaffold(
+      return _butsakhBoorulakh(Scaffold(
         floatingActionButton: aiTovch,
         body: Row(
           children: [
@@ -460,7 +558,7 @@ class _HomeShellState extends State<_HomeShell> {
               right: false,
               child: NavigationRail(
                 selectedIndex: idx,
-                onDestinationSelected: (i) => setState(() => _idx = i),
+                onDestinationSelected: _tabSoliy,
                 backgroundColor: c.cardBackground,
                 labelType: NavigationRailLabelType.all,
                 indicatorColor: c.brandGreen.withValues(alpha: 0.14),
@@ -488,10 +586,10 @@ class _HomeShellState extends State<_HomeShell> {
             Expanded(child: body),
           ],
         ),
-      );
+      ));
     }
 
-    return Scaffold(
+    return _butsakhBoorulakh(Scaffold(
       // Доод цэсний зурвас хуудасны өнгөтэй ижил — тусдаа цагаан зурвас харагдахгүй
       backgroundColor: c.loginBackground,
       body: body,
@@ -499,9 +597,9 @@ class _HomeShellState extends State<_HomeShell> {
       bottomNavigationBar: _PillNav(
         moduluud: tabuud,
         idx: idx,
-        onTap: (i) => setState(() => _idx = i),
+        onTap: _tabSoliy,
       ),
-    );
+    ));
   }
 }
 

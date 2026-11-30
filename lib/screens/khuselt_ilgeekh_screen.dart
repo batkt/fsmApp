@@ -10,7 +10,7 @@ const _tabular = [FontFeature.tabularFigures()];
 /// irtsBack-ийн дэмждэг хүсэлтийн төрлүүд
 class KhuseltTurul {
   const KhuseltTurul(this.key, this.ner, this.tailbar, this.icon, this.buleg);
-  final String key; // chuluu | eelj | uvchiin
+  final String key; // chuluu | iluuTsag | eelj | uvchiin
   final String ner;
   final String tailbar;
   final IconData icon;
@@ -19,12 +19,28 @@ class KhuseltTurul {
 
 const khuseltTurluud = [
   KhuseltTurul('chuluu', 'Чөлөө', 'Цагаар чөлөө авах', Icons.schedule_rounded, 'Ажиллаагүй'),
+  KhuseltTurul('iluuTsag', 'Илүү цаг', 'Ажлын цагаас гадуур ажилласан', Icons.more_time_rounded, 'Илүү ажилласан'),
   KhuseltTurul('eelj', 'Ээлжийн амралт', 'Хоногоор амрах', Icons.beach_access_rounded, 'Амралт'),
   KhuseltTurul('uvchiin', 'Өвчтэй', 'Эмнэлгийн чөлөө', Icons.healing_rounded, 'Амралт'),
 ];
 
-/// Төрөл сонгох доод цонх (бүлэглэсэн жагсаалт)
-Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context, {KhuseltTurul? odoo}) {
+/// Энэ онд ээлжийн амралт (хүлээгдэж буй эсвэл зөвшөөрөгдсөн) авсан эсэх —
+/// miniiKhuseltuud()-ийн жагсаалтаас. Татгалзсан хүсэлт тооцогдохгүй.
+bool eeljiinAmraltAvsan(List<Map<String, dynamic>> khuseltuud) {
+  final jil = DateTime.now().year;
+  return khuseltuud.any((h) {
+    if (h['turulKhuselt'] != 'amralt' || h['turul'] != 'eelj') return false;
+    if (h['tuluv'] == 'tatgalzsan') return false;
+    final ekh = DateTime.tryParse(h['ekhlekhOgnoo']?.toString() ?? '')?.toLocal();
+    return ekh != null && ekh.year == jil;
+  });
+}
+
+const eeljKhaaltaiTailbar = 'Энэ онд ээлжийн амралтаа авсан байна';
+
+/// Төрөл сонгох доод цонх (бүлэглэсэн жагсаалт). [eeljKhaalttai] бол
+/// ээлжийн амралтыг сонгох боломжгүй (саарал, шалтгаантай).
+Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context, {KhuseltTurul? odoo, bool eeljKhaalttai = false}) {
   FocusManager.instance.primaryFocus?.unfocus();
   final c = context.colors;
   return showModalBottomSheet<KhuseltTurul>(
@@ -56,14 +72,22 @@ Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context, {KhuseltTurul? o
               child: Text(b.key, style: TextStyle(fontSize: 13.5, color: c.mutedForeground)),
             ),
             for (final t in b.value)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                leading: Icon(t.icon, color: t == odoo ? _brand : c.mutedForeground),
-                title: Text(t.ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
-                subtitle: Text(t.tailbar, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
-                trailing: t == odoo ? const Icon(Icons.check_rounded, color: _brand) : null,
-                onTap: () => Navigator.pop(ctx, t),
-              ),
+              Builder(builder: (_) {
+                final khaalttai = eeljKhaalttai && t.key == 'eelj';
+                return Opacity(
+                  opacity: khaalttai ? 0.45 : 1,
+                  child: ListTile(
+                    enabled: !khaalttai,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                    leading: Icon(khaalttai ? Icons.lock_outline_rounded : t.icon, color: t == odoo ? _brand : c.mutedForeground),
+                    title: Text(t.ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
+                    subtitle: Text(khaalttai ? eeljKhaaltaiTailbar : t.tailbar,
+                        style: TextStyle(fontSize: 13, color: khaalttai ? c.destructive : c.mutedForeground)),
+                    trailing: t == odoo ? const Icon(Icons.check_rounded, color: _brand) : null,
+                    onTap: khaalttai ? null : () => Navigator.pop(ctx, t),
+                  ),
+                );
+              }),
           ],
           const SizedBox(height: 12),
           ]),
@@ -95,6 +119,25 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
   void _nuukh() => FocusManager.instance.primaryFocus?.unfocus();
   final _tailbar = TextEditingController();
   bool _ilgeej = false;
+  /// Ээлжийн амралтын мөнгө авах сар (заавал сонгоно)
+  DateTime _munguSar = DateTime(DateTime.now().year, DateTime.now().month);
+  /// Энэ онд ээлжийн амралт авсан бол дахин хүсэх боломжгүй
+  bool _eeljKhaalttai = false;
+  /// Барилгын тохиргоо: ekhen | suul (сарын эхэн/сүүлд олгоно)
+  String? _munguOlgokh;
+
+  @override
+  void initState() {
+    super.initState();
+    IrtsService.miniiKhuseltuud().then((l) {
+      if (!mounted) return;
+      setState(() => _eeljKhaalttai = eeljiinAmraltAvsan(l));
+    }).catchError((_) {});
+    IrtsService.barilgaAvya().then((b) {
+      if (!mounted) return;
+      setState(() => _munguOlgokh = (b?['tokhirgoo'] as Map?)?['amraltiinMunguOlgokh']?.toString());
+    }).catchError((_) {});
+  }
   String? _aldaa;
 
   @override
@@ -103,6 +146,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
     super.dispose();
   }
 
+  int _minut(TimeOfDay t) => t.hour * 60 + t.minute;
   String _t(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   String _d(DateTime d) => '${d.year} / ${d.month.toString().padLeft(2, '0')} / ${d.day.toString().padLeft(2, '0')}';
 
@@ -138,6 +182,10 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
 
   Future<void> _ilgeeye() async {
     _nuukh();
+    if (_turul.key == 'eelj' && _eeljKhaalttai) {
+      setState(() => _aldaa = '$eeljKhaaltaiTailbar.');
+      return;
+    }
     if (_tailbar.text.trim().isEmpty) {
       setState(() => _aldaa = 'Тайлбараа бичнэ үү.');
       return;
@@ -147,7 +195,18 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
       _aldaa = null;
     });
     try {
-      if (_turul.key == 'chuluu') {
+      if (_turul.key == 'iluuTsag') {
+        if (_minut(_tsagTug) <= _minut(_tsagEkh)) {
+          setState(() => _aldaa = 'Дуусах цаг эхлэх цагаас хойш байх ёстой.');
+          return;
+        }
+        await IrtsService.iluuTsagKhuseltIlgeeye(
+          ognoo: _ekh,
+          ekhlekhTsag: _t(_tsagEkh),
+          duusakhTsag: _t(_tsagTug),
+          tailbar: _tailbar.text.trim(),
+        );
+      } else if (_turul.key == 'chuluu') {
         await IrtsService.chuluuKhuseltIlgeeye(
           ognoo: _ekh,
           duusakhOgnoo: _tug,
@@ -161,6 +220,9 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
           duusakhOgnoo: _tug,
           turul: _turul.key,
           tailbar: _tailbar.text.trim(),
+          amraltiinMunguSar: _turul.key == 'eelj'
+              ? '${_munguSar.year}-${_munguSar.month.toString().padLeft(2, '0')}'
+              : null,
         );
       }
       if (mounted) Navigator.of(context).pop(true);
@@ -174,7 +236,9 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final chuluu = _turul.key == 'chuluu';
+    final iluu = _turul.key == 'iluuTsag';
+    // Чөлөө, илүү цаг хоёулаа цагаар (илүү цаг нэг өдөр)
+    final chuluu = _turul.key == 'chuluu' || iluu;
     return Scaffold(
       backgroundColor: c.loginBackground,
       appBar: const GradientTolgoi(garchig: 'Хүсэлт илгээх', khonkh: false),
@@ -192,8 +256,17 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
             _Kart(
               onTap: () async {
                 _nuukh();
-                final t = await khuseltTurulSongokh(context, odoo: _turul);
-                if (t != null) setState(() => _turul = t);
+                final t = await khuseltTurulSongokh(context, odoo: _turul, eeljKhaalttai: _eeljKhaalttai);
+                if (t != null) {
+                  setState(() {
+                    // Илүү цаг ихэвчлэн ажлын дараа — анхны цагийг 18:00–20:00
+                    if (t.key == 'iluuTsag' && _turul.key != 'iluuTsag') {
+                      _tsagEkh = const TimeOfDay(hour: 18, minute: 0);
+                      _tsagTug = const TimeOfDay(hour: 20, minute: 0);
+                    }
+                    _turul = t;
+                  });
+                }
               },
               child: Row(children: [
                 Expanded(
@@ -210,8 +283,10 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
             _Kart(
               child: Column(children: [
                 _OgnooMur(ner: chuluu ? 'Огноо' : 'Эхлэх', utga: _d(_ekh), onTap: () => _ognoo(true)),
-                Divider(height: 20, color: c.border),
-                _OgnooMur(ner: 'Дуусах', utga: _d(_tug), onTap: () => _ognoo(false)),
+                if (!iluu) ...[
+                  Divider(height: 20, color: c.border),
+                  _OgnooMur(ner: 'Дуусах', utga: _d(_tug), onTap: () => _ognoo(false)),
+                ],
                 if (chuluu) ...[
                   Divider(height: 20, color: c.border),
                   _OgnooMur(ner: 'Цаг', utga: '${_t(_tsagEkh)}  –', onTap: () => _tsag(true), khoyrdugaar: _t(_tsagTug), onTap2: () => _tsag(false)),
@@ -247,6 +322,70 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
                 ),
               ),
             ),
+            if (_turul.key == 'eelj' && _eeljKhaalttai)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: _Kart(
+                  child: Row(children: [
+                    Icon(Icons.lock_outline_rounded, size: 20, color: c.destructive),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(eeljKhaaltaiTailbar, style: TextStyle(fontSize: 14, color: c.destructive))),
+                  ]),
+                ),
+              )
+            else if (_turul.key == 'eelj') ...[
+              const SizedBox(height: 6),
+              _Kart(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(color: const Color(0xFF16A34A).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.payments_rounded, size: 18, color: Color(0xFF16A34A)),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Амралтын мөнгө авах сар', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+                        Text(
+                          _munguOlgokh == 'suul'
+                              ? 'Сонгосон сарын сүүлд олгогдоно'
+                              : _munguOlgokh == 'ekhen'
+                                  ? 'Сонгосон сарын эхэнд олгогдоно'
+                                  : 'Аль сард авахаа сонгоно уу',
+                          style: TextStyle(fontSize: 12.5, color: c.mutedForeground),
+                        ),
+                      ]),
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: 12,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) {
+                        final now = DateTime.now();
+                        final sar = DateTime(now.year, now.month + i);
+                        final songoson = sar.year == _munguSar.year && sar.month == _munguSar.month;
+                        return ChoiceChip(
+                          label: Text(sar.year == now.year ? '${sar.month}-р сар' : '${sar.year} оны ${sar.month}-р сар'),
+                          selected: songoson,
+                          showCheckmark: false,
+                          selectedColor: _brand,
+                          labelStyle: TextStyle(color: songoson ? Colors.white : c.primary, fontSize: 13),
+                          backgroundColor: c.loginBackground,
+                          side: BorderSide(color: songoson ? _brand : c.border),
+                          shape: const StadiumBorder(),
+                          onSelected: (_) => setState(() => _munguSar = sar),
+                        );
+                      },
+                    ),
+                  ),
+                ]),
+              ),
+            ],
             if (_aldaa != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -280,7 +419,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
               child: SizedBox(
                 height: 54,
                 child: FilledButton(
-                  onPressed: _ilgeej ? null : _ilgeeye,
+                  onPressed: _ilgeej || (_turul.key == 'eelj' && _eeljKhaalttai) ? null : _ilgeeye,
                   style: FilledButton.styleFrom(backgroundColor: _brand, shape: const StadiumBorder()),
                   child: Text(_ilgeej ? 'Илгээж байна' : 'Илгээх',
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),

@@ -76,6 +76,14 @@ class IrtsService {
     final msg = data is Map
         ? (data['aldaa'] ?? data['message'] ?? 'Алдаа гарлаа').toString()
         : 'Сервертэй холбогдож чадсангүй (${res.statusCode})';
+    // irtsBack (zevbackv2 tokenShalgakh)-ийн токены алдаа → автоматаар гаргана
+    if (msg == 'jwt expired') {
+      AuthService.tokenAldaa('khugatsaa');
+    } else if (msg == 'jwt malformed' || msg == 'invalid signature' || msg == 'invalid token') {
+      AuthService.tokenAldaa('khuchingui');
+    } else if (msg == 'Ажилтны бүртгэл олдсонгүй. Дахин нэвтэрнэ үү!') {
+      AuthService.tokenAldaa('ajiltangui');
+    }
     throw IrtsAldaa(msg);
   }
 
@@ -175,22 +183,69 @@ class IrtsService {
     return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
-  /// Чөлөө + амралтын миний хүсэлтүүд
+  /// Чөлөө + амралт + илүү цагийн миний хүсэлтүүд
   static Future<List<Map<String, dynamic>>> miniiKhuseltuud() async {
     final res = await Future.wait([
       _post('/miniiChuluuHuselt', {}),
       _post('/miniiAmraltHuselt', {}),
+      // Илүү цагийн хүсэлт шинэ endpoint — хуучин сервер дээр алдаа өгвөл хоосон
+      _post('/miniiIluuTsagHuselt', {}).catchError((_) => <dynamic>[]),
     ]);
     final jagsaalt = <Map<String, dynamic>>[
       for (final x in (res[0] as List? ?? []))
         {...Map<String, dynamic>.from(x as Map), 'turulKhuselt': 'chuluu'},
       for (final x in (res[1] as List? ?? []))
         {...Map<String, dynamic>.from(x as Map), 'turulKhuselt': 'amralt'},
+      for (final x in (res[2] as List? ?? []))
+        {...Map<String, dynamic>.from(x as Map), 'turulKhuselt': 'iluuTsag'},
     ];
     jagsaalt.sort((a, b) =>
         (b['createdAt'] ?? '').toString().compareTo((a['createdAt'] ?? '').toString()));
     return jagsaalt;
   }
+
+  /// Байгууллагын баяр/амралт/нөхөн ажиллах өдрүүд (вэбийн «Жилийн календарь»)
+  /// мөр бүр: {sar, odor, jil?, ner, turul: amarna|hagas|ajillana|amralt}
+  static Future<List<Map<String, dynamic>>> bayarOdruud() async {
+    final data = await _get('/bayarOdor', {
+      'query': {'baiguullagiinId': baiguullagiinId},
+      'khuudasniiKhemjee': '500',
+    });
+    final list = (data is Map ? data['jagsaalt'] as List? : null) ?? [];
+    return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  // ── Хувийн мэдээлэл (CV) ──
+
+  /// Нэвтэрсэн ажилтны CV, зураг, cvKhuvi
+  static Future<Map<String, dynamic>> miniiCv() async {
+    final data = await _get('/miniiCvAvya');
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  static Future<Map<String, dynamic>> miniiCvKhadgalya(Map<String, dynamic> body) async {
+    final res = await http
+        .post(Uri.parse('$baseUrl/miniiCvKhadgalya'), headers: _headers, body: json.encode(body))
+        .timeout(_timeout);
+    final data = _parse(res);
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
+  /// JPG/PNG зургийг base64-өөр илгээнэ; шинэ zurgiinNer буцаана
+  static Future<String?> miniiZuragOruulya(List<int> bytes) async {
+    final res = await http
+        .post(Uri.parse('$baseUrl/miniiZuragOruulya'),
+            headers: _headers, body: json.encode({'data': base64Encode(bytes)}))
+        .timeout(const Duration(seconds: 60));
+    final data = _parse(res);
+    return data is Map ? data['zurgiinNer']?.toString() : null;
+  }
+
+  /// Ажилтны зургийн URL (irtsBack /ajiltniiZuragAvya)
+  static String? zuragUrl(String? zurgiinNer) =>
+      (zurgiinNer == null || zurgiinNer.isEmpty || baiguullagiinId == null)
+          ? null
+          : '$baseUrl/ajiltniiZuragAvya/$baiguullagiinId/$zurgiinNer';
 
   // ── Удирдлага (Admin) ──
 
@@ -228,17 +283,20 @@ class IrtsService {
     return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
-  /// Барилгын бүх чөлөө/амралтын хүсэлт
+  /// Барилгын бүх чөлөө/амралт/илүү цагийн хүсэлт
   static Future<List<Map<String, dynamic>>> bukhKhuseltuud() async {
     final res = await Future.wait([
       _post('/chuluuHuseltJagsaalt', {}),
       _post('/amraltHuseltJagsaalt', {}),
+      _post('/iluuTsagHuseltJagsaalt', {}).catchError((_) => <dynamic>[]),
     ]);
     final jagsaalt = <Map<String, dynamic>>[
       for (final x in (res[0] as List? ?? []))
         {...Map<String, dynamic>.from(x as Map), 'turulKhuselt': 'chuluu'},
       for (final x in (res[1] as List? ?? []))
         {...Map<String, dynamic>.from(x as Map), 'turulKhuselt': 'amralt'},
+      for (final x in (res[2] as List? ?? []))
+        {...Map<String, dynamic>.from(x as Map), 'turulKhuselt': 'iluuTsag'},
     ];
     jagsaalt.sort((a, b) =>
         (b['createdAt'] ?? '').toString().compareTo((a['createdAt'] ?? '').toString()));
@@ -247,7 +305,12 @@ class IrtsService {
 
   /// Хүсэлт шийдвэрлэх: tuluv = zuvshurulusen | tatgalzsan (татгалзвал шалтгаан заавал)
   static Future<void> khuseltShiidvel(Map h, String tuluv, {String? shaltgaan}) async {
-    await _post(h['turulKhuselt'] == 'chuluu' ? '/chuluuHuseltZuvshurul' : '/amraltHuseltZuvshurul', {
+    final zam = switch (h['turulKhuselt']) {
+      'chuluu' => '/chuluuHuseltZuvshurul',
+      'iluuTsag' => '/iluuTsagHuseltZuvshurul',
+      _ => '/amraltHuseltZuvshurul',
+    };
+    await _post(zam, {
       'huseltId': h['_id'],
       'tuluv': tuluv,
       if (shaltgaan != null) 'tatgalzsanShaltgaan': shaltgaan,
@@ -287,6 +350,16 @@ class IrtsService {
     return (data as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
+  /// Цалингийн задаргааны загвар (вэб: Цалин → «Цалингийн мэйл»). Алдаа гарвал null.
+  static Future<Map<String, dynamic>?> tsalinZagvar() async {
+    try {
+      final data = await _post('/tsalinZagvarAvya', {});
+      return data is Map ? Map<String, dynamic>.from(data) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   // ── Үйлдэл ──
 
   /// Ирц бүртгүүлэх. turul: orokh | chuluunaasOrokh | tsainiiGarakh | tsainiiOrokh | garakh
@@ -323,17 +396,36 @@ class IrtsService {
     });
   }
 
+  /// Илүү цагийн хүсэлт (нэг өдөр, эхлэх–дуусах цаг)
+  static Future<void> iluuTsagKhuseltIlgeeye({
+    required DateTime ognoo,
+    required String ekhlekhTsag,
+    required String duusakhTsag,
+    required String tailbar,
+  }) async {
+    await _post('/iluuTsagHuseltIlgeekh', {
+      'ognoo': _udur(ognoo),
+      'ekhlekhTsag': ekhlekhTsag,
+      'duusakhTsag': duusakhTsag,
+      'tailbar': tailbar,
+    });
+  }
+
   static Future<void> amraltKhuseltIlgeeye({
     required DateTime ekhlekhOgnoo,
     required DateTime duusakhOgnoo,
     required String turul, // eelj | uvchiin
     required String tailbar,
+    /// Ээлжийн амралтын мөнгө авах сар (YYYY-MM) — null бол авахгүй
+    String? amraltiinMunguSar,
   }) async {
     await _post('/amraltHuseltIlgeekh', {
       'ekhlekhOgnoo': _udur(ekhlekhOgnoo),
       'duusakhOgnoo': _udur(duusakhOgnoo),
       'turul': turul,
       'tailbar': tailbar,
+      if (amraltiinMunguSar != null) 'amraltiinMunguAvakh': true,
+      if (amraltiinMunguSar != null) 'amraltiinMunguSar': amraltiinMunguSar,
     });
   }
 

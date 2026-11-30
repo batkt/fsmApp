@@ -37,6 +37,8 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
   DateTime _songoson = _ognoo(DateTime.now());
   Map<String, dynamic>? _barilga;
   List<Map<String, dynamic>> _irtsuud = [];
+  /// Сарын горимд: хоёр цалингийн үе шатыг бүрэн хамарсан ирц (сар дамжина)
+  List<Map<String, dynamic>> _tsalinIrts = [];
   bool _achaallaj = true;
   String? _aldaa;
   int _khuselt = 0;
@@ -70,10 +72,19 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
       _barilga ??= await IrtsService.barilgaAvya();
       final (ekh, tug) = _khil;
       final list = await IrtsService.khugatsaanyIrts(ekh, tug);
+      var tsalinList = <Map<String, dynamic>>[];
+      if (_turul == _Khugatsaa.sar) {
+        final ue = tsalingiinUeShat(ekh.year, ekh.month, _barilga);
+        // Сарын дотор багтвал дахин татахгүй
+        tsalinList = (!ue.first.$2.isBefore(ekh) && !ue.last.$3.isAfter(tug))
+            ? list
+            : await IrtsService.khugatsaanyIrts(ue.first.$2, ue.last.$3);
+      }
       // Хурдан солиход хуучин хариу шинийг дарахаас сэргийлнэ
       if (!mounted || dugaar != _khuselt) return;
       setState(() {
         _irtsuud = list;
+        _tsalinIrts = tsalinList;
         _aldaa = null;
         _achaallaj = false;
       });
@@ -199,7 +210,7 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                               style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w500, letterSpacing: -0.8, color: Colors.white),
                             ),
                             TextSpan(
-                              text: '  / ${tsagMinutTekst(dun.khuvaart)}',
+                              text: '  / фонд ${tsagMinutTekst(dun.khuvaart)}',
                               style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: 0.7)),
                             ),
                           ]),
@@ -225,6 +236,34 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                   ),
                   const SizedBox(height: 10),
 
+                  // ── Цалингийн 2 үе шат ──
+                  if (_turul == _Khugatsaa.sar) ...[
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (final (i, ue) in tsalingiinUeShat(ekh.year, ekh.month, _barilga).indexed) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        Expanded(
+                          child: _UeShatKart(
+                            ner: ue.$1,
+                            ekh: ue.$2,
+                            tug: ue.$3,
+                            dun: khugatsaanyDunTootsoo(
+                              _tsalinIrts.where((x) {
+                                final o = ognooUnshikh(x['ognoo']);
+                                return o != null && !_ognoo(o).isBefore(ue.$2) && _ognoo(o).isBefore(ue.$3);
+                              }).toList(),
+                              _barilga,
+                              ue.$2,
+                              ue.$3,
+                            ),
+                            achaallaj: _achaallaj,
+                            ungu: i == 0 ? _brand : const Color(0xFF7C5CFF),
+                          ),
+                        ),
+                      ],
+                    ]),
+                    const SizedBox(height: 10),
+                  ],
+
                   // ── Үзүүлэлтүүд ──
                   GridView.count(
                     crossAxisCount: 2,
@@ -234,14 +273,14 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                     crossAxisSpacing: 10,
                     childAspectRatio: 2.3,
                     children: [
-                      _Khavtan(ner: 'Хоцорсон', utga: utga(dun.khotsorson), ungu: const Color(0xFFF59E0B)),
-                      _Khavtan(ner: 'Илүү цаг', utga: utga(dun.iluu), ungu: const Color(0xFF8B5CF6)),
-                      _Khavtan(ner: 'Эрт тарсан', utga: utga(dun.ertTarsan), ungu: const Color(0xFF0EA5E9)),
-                      _Khavtan(
-                        ner: 'Тасалсан',
-                        utga: _achaallaj ? '…' : '${dun.tasalsanUdur} өдөр',
-                        ungu: const Color(0xFFEF4444),
-                      ),
+                      _Khavtan(ner: 'Фонд цаг', utga: _achaallaj ? '…' : tsagMinutTekst(dun.khuvaart), ungu: const Color(0xFFF18F02)),
+                      _Khavtan(ner: 'Хоцорсон', utga: _achaallaj ? '…' : minutTekst(dun.khotsorson), ungu: const Color(0xFF7C5CFF)),
+                      _Khavtan(ner: 'Эрт тарсан', utga: _achaallaj ? '…' : minutTekst(dun.ertTarsan), ungu: const Color(0xFFE0457B)),
+                      // Зөвхөн илүү цаг / тасалсан өдөр байвал харуулна
+                      if (!_achaallaj && dun.iluu > 0)
+                        _Khavtan(ner: 'Илүү цаг', utga: utga(dun.iluu), ungu: const Color(0xFF16A34A)),
+                      if (!_achaallaj && dun.tasalsanUdur > 0)
+                        _Khavtan(ner: 'Тасалсан', utga: '${dun.tasalsanUdur} өдөр', ungu: const Color(0xFFEF4444)),
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -423,6 +462,94 @@ class _Kart extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(color: context.colors.cardBackground, borderRadius: BorderRadius.circular(22)),
       child: child,
+    );
+  }
+}
+
+
+/// Цалингийн нэг үе шатны хураангуй карт
+class _UeShatKart extends StatelessWidget {
+  const _UeShatKart({
+    required this.ner,
+    required this.ekh,
+    required this.tug,
+    required this.dun,
+    required this.achaallaj,
+    required this.ungu,
+  });
+  final String ner;
+  final DateTime ekh, tug;
+  final SarynDun dun;
+  final bool achaallaj;
+  final Color ungu;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final suuliin = tug.subtract(const Duration(days: 1));
+    String utga(int m) => achaallaj ? '…' : tsagMinutTekst(m);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: c.cardBackground,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: ungu.withValues(alpha: 0.30)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: ungu, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(ner,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.primary)),
+          ),
+        ]),
+        const SizedBox(height: 2),
+        Text('${_md(ekh)} – ${_md(suuliin)}',
+            style: TextStyle(fontSize: 11.5, color: c.mutedForeground, fontFeatures: _tabular)),
+        const SizedBox(height: 10),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(utga(dun.ajillasan),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
+        ),
+        Text('/ фонд ${tsagMinutTekst(dun.khuvaart)}',
+            style: TextStyle(fontSize: 11.5, color: c.mutedForeground, fontFeatures: _tabular)),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: achaallaj ? null : dun.khuvi,
+            minHeight: 6,
+            backgroundColor: ungu.withValues(alpha: 0.12),
+            color: ungu,
+          ),
+        ),
+        const SizedBox(height: 10),
+        _UeMur(ner: 'Ирсэн', utga: achaallaj ? '…' : '${dun.irsenUdur}/${dun.ajlynUdur}'),
+        _UeMur(ner: 'Хоцорсон', utga: achaallaj ? '…' : minutTekst(dun.khotsorson)),
+        if (!achaallaj && dun.iluu > 0) _UeMur(ner: 'Илүү цаг', utga: utga(dun.iluu)),
+        if (!achaallaj && dun.tasalsanUdur > 0) _UeMur(ner: 'Тасалсан', utga: '${dun.tasalsanUdur} өдөр'),
+      ]),
+    );
+  }
+}
+
+class _UeMur extends StatelessWidget {
+  const _UeMur({required this.ner, required this.utga});
+  final String ner, utga;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Row(children: [
+        Expanded(child: Text(ner, style: TextStyle(fontSize: 12, color: c.mutedForeground))),
+        Text(utga, style: TextStyle(fontSize: 12.5, color: c.primary, fontFeatures: _tabular)),
+      ]),
     );
   }
 }

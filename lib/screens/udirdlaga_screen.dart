@@ -469,11 +469,12 @@ class _KhuseltKart extends StatelessWidget {
 
   String get _turul {
     if (h['turulKhuselt'] == 'chuluu') return 'Чөлөө';
+    if (h['turulKhuselt'] == 'iluuTsag') return 'Илүү цаг';
     return h['turul'] == 'uvchiin' ? 'Өвчтэй' : 'Ээлжийн амралт';
   }
 
   String get _khugatsaa {
-    if (h['turulKhuselt'] == 'chuluu') {
+    if (h['turulKhuselt'] == 'chuluu' || h['turulKhuselt'] == 'iluuTsag') {
       final a = ognooUnshikh(h['ognoo']);
       final b = ognooUnshikh(h['duusakhOgnoo']);
       final udur = b != null && _md(a) != _md(b) ? '${_md(a)}–${_md(b)}' : _md(a);
@@ -484,6 +485,12 @@ class _KhuseltKart extends StatelessWidget {
     final khonog = a != null && b != null ? b.difference(a).inDays + 1 : null;
     return '${_md(a)}–${_md(b)}${khonog != null ? ', $khonog хоног' : ''}';
   }
+
+  Color get _ungu => switch (h['turulKhuselt']) {
+        'chuluu' => const Color(0xFF0284C7),
+        'iluuTsag' => const Color(0xFFF18F02),
+        _ => const Color(0xFF7C3AED),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -503,14 +510,14 @@ class _KhuseltKart extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: (h['turulKhuselt'] == 'chuluu' ? const Color(0xFF0EA5E9) : const Color(0xFF8B5CF6)).withValues(alpha: 0.12),
+              color: _ungu.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(99),
             ),
             child: Text(_turul,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: h['turulKhuselt'] == 'chuluu' ? const Color(0xFF0284C7) : const Color(0xFF7C3AED),
+                  color: _ungu,
                 )),
           ),
         ]),
