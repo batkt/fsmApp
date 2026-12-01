@@ -546,13 +546,12 @@ class _HomeShellState extends State<_HomeShell> {
     // бичих талбартай (Чат) табуудад давхцахгүйн тулд харуулахгүй.
     final aiTovch = const {'Даалгавар', 'Чат'}.contains(tabuud[idx].ner) ? null : const _AiTovch();
 
-    if (tabuud.length == 1) return Scaffold(body: body, floatingActionButton: aiTovch);
+    if (tabuud.length == 1) return Scaffold(body: AiTovchBairluulagch(tovch: aiTovch, child: body));
 
     // iPad, Galaxy Fold (дэлгэж), хэвтээ утас: хажуугийн цэс
     if (ortgon) {
       return _butsakhBoorulakh(Scaffold(
-        floatingActionButton: aiTovch,
-        body: Row(
+        body: AiTovchBairluulagch(tovch: aiTovch, child: Row(
           children: [
             SafeArea(
               right: false,
@@ -585,15 +584,15 @@ class _HomeShellState extends State<_HomeShell> {
             VerticalDivider(width: 1, color: c.border),
             Expanded(child: body),
           ],
-        ),
+        )),
       ));
     }
 
     return _butsakhBoorulakh(Scaffold(
       // Доод цэсний зурвас хуудасны өнгөтэй ижил — тусдаа цагаан зурвас харагдахгүй
       backgroundColor: c.loginBackground,
-      body: body,
-      floatingActionButton: aiTovch,
+      // AI товч: чирж байрлуулна (Stack дээр — дарах хэсэг нь хамт шилжинэ)
+      body: AiTovchBairluulagch(tovch: aiTovch, child: body),
       bottomNavigationBar: _PillNav(
         moduluud: tabuud,
         idx: idx,

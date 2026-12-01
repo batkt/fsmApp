@@ -128,7 +128,10 @@ class _TsalinScreenState extends State<TsalinScreen> {
   Future<void> _ueShatAchaalakh(DateTime odoo) async {
     if (IrtsService.barilgiinId == null) return;
     final barilga = await IrtsService.barilgaAvya();
-    final ue = tsalingiinUeShat(odoo.year, odoo.month, barilga);
+    final bayaruud = await IrtsService.bayarOdruud().catchError((_) => <Map<String, dynamic>>[]);
+    // Өнөөдрийг агуулсан цалингийн сар (ж: 12/01 → 11.05–12.03)
+    final tsalinSar = odooginTsalingiinSar(barilga, odoo, bayaruud: bayaruud);
+    final ue = tsalingiinUeShat(tsalinSar.year, tsalinSar.month, barilga, bayaruud: bayaruud);
     final irtsuud = await IrtsService.khugatsaanyIrts(ue.first.$2, ue.last.$3);
     DateTime udur(DateTime d) => DateTime(d.year, d.month, d.day);
     // Зөвхөн өнөөдөр багтах үе шат (аль нь ч биш бол хамгийн ойрыг)
@@ -149,6 +152,7 @@ class _TsalinScreenState extends State<TsalinScreen> {
             barilga,
             ekh,
             tug,
+            bayaruud: bayaruud,
           ),
         ),
     ];

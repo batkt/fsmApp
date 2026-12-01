@@ -35,7 +35,12 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
   _Khugatsaa _turul = _Khugatsaa.sar;
   // Сонгосон хугацааг агуулсан аль нэг өдөр (өдөр/долоо хоног/сарын эхлэлийг үүнээс бодно)
   DateTime _songoson = _ognoo(DateTime.now());
+  /// Сарын горимд анх/горим солиход өнөөдрийг агуулсан цалингийн сарыг сонгоно
+  bool _odooginSarSongokh = true;
   Map<String, dynamic>? _barilga;
+  /// Жилийн календарь (баяр/амралт/хагас/нөхөн ажиллах өдөр) — фонд цагт тооцно
+  List<Map<String, dynamic>>? _bayaruud;
+  List<Map<String, dynamic>> get _bayar => _bayaruud ?? const [];
   List<Map<String, dynamic>> _irtsuud = [];
   /// Сарын горимд: хоёр цалингийн үе шатыг бүрэн хамарсан ирц (сар дамжина)
   List<Map<String, dynamic>> _tsalinIrts = [];
@@ -55,7 +60,10 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
         final ekh = DateTime(d.year, d.month, d.day - (d.weekday - 1));
         return (ekh, DateTime(ekh.year, ekh.month, ekh.day + 7));
       case _Khugatsaa.sar:
-        return (DateTime(d.year, d.month, 1), DateTime(d.year, d.month + 1, 1));
+        // Вэбийн Цалин хуудастай ижил: сар = цалингийн тооцооны хугацаа
+        // (2 үе шат, ажлын өдрөөр тохируулсан). Тохиргоогүй бол календарийн сар.
+        final ue = tsalingiinUeShat(d.year, d.month, _barilga, bayaruud: _bayar);
+        return (ue.first.$2, ue.last.$3);
     }
   }
 
@@ -70,16 +78,16 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
     setState(() => _achaallaj = true);
     try {
       _barilga ??= await IrtsService.barilgaAvya();
+      // Календарь татагдахгүй бол фонд цагийг зөвхөн долоо хоногийн хуваариар бодно
+      _bayaruud ??= await IrtsService.bayarOdruud().catchError((_) => <Map<String, dynamic>>[]);
+      if (_turul == _Khugatsaa.sar && _odooginSarSongokh) {
+        _odooginSarSongokh = false;
+        _songoson = odooginTsalingiinSar(_barilga, DateTime.now(), bayaruud: _bayar);
+      }
       final (ekh, tug) = _khil;
       final list = await IrtsService.khugatsaanyIrts(ekh, tug);
-      var tsalinList = <Map<String, dynamic>>[];
-      if (_turul == _Khugatsaa.sar) {
-        final ue = tsalingiinUeShat(ekh.year, ekh.month, _barilga);
-        // Сарын дотор багтвал дахин татахгүй
-        tsalinList = (!ue.first.$2.isBefore(ekh) && !ue.last.$3.isAfter(tug))
-            ? list
-            : await IrtsService.khugatsaanyIrts(ue.first.$2, ue.last.$3);
-      }
+      // Сарын горимд _khil нь өөрөө 2 үе шатыг бүрэн хамарна
+      final tsalinList = _turul == _Khugatsaa.sar ? list : <Map<String, dynamic>>[];
       // Хурдан солиход хуучин хариу шинийг дарахаас сэргийлнэ
       if (!mounted || dugaar != _khuselt) return;
       setState(() {
@@ -102,6 +110,7 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
     setState(() {
       _turul = t;
       _songoson = _ognoo(DateTime.now());
+      _odooginSarSongokh = true;
     });
     _achaallaya();
   }
@@ -126,7 +135,11 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
       case _Khugatsaa.doloo:
         return '${_md(ekh)} – ${_md(tug.subtract(const Duration(days: 1)))}';
       case _Khugatsaa.sar:
-        return '${ekh.year} оны ${ekh.month}-р сар';
+        final d = _songoson;
+        final butenSar = ekh == DateTime(d.year, d.month, 1) && tug == DateTime(d.year, d.month + 1, 1);
+        return butenSar
+            ? '${d.year} оны ${d.month}-р сар'
+            : '${d.year} оны ${d.month}-р сар · ${_md(ekh)}–${_md(tug.subtract(const Duration(days: 1)))}';
     }
   }
 
@@ -135,7 +148,7 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
     final c = context.colors;
     final (ekh, tug) = _khil;
     final odooginKhugatsaa = !tug.isBefore(_ognoo(DateTime.now()).add(const Duration(days: 1)));
-    final dun = khugatsaanyDunTootsoo(_irtsuud, _barilga, ekh, tug);
+    final dun = khugatsaanyDunTootsoo(_irtsuud, _barilga, ekh, tug, bayaruud: _bayar);
     final udruud = [..._irtsuud]
       ..sort((a, b) => (b['ognoo'] ?? '').toString().compareTo((a['ognoo'] ?? '').toString()));
     String utga(int m) => _achaallaj ? '…' : tsagMinutTekst(m);
@@ -239,7 +252,7 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                   // ── Цалингийн 2 үе шат ──
                   if (_turul == _Khugatsaa.sar) ...[
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      for (final (i, ue) in tsalingiinUeShat(ekh.year, ekh.month, _barilga).indexed) ...[
+                      for (final (i, ue) in tsalingiinUeShat(_songoson.year, _songoson.month, _barilga, bayaruud: _bayar).indexed) ...[
                         if (i > 0) const SizedBox(width: 10),
                         Expanded(
                           child: _UeShatKart(
@@ -254,6 +267,7 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                               _barilga,
                               ue.$2,
                               ue.$3,
+                              bayaruud: _bayar,
                             ),
                             achaallaj: _achaallaj,
                             ungu: i == 0 ? _brand : const Color(0xFF7C5CFF),

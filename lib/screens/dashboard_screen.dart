@@ -1656,7 +1656,16 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
             ),
           ],
         ),
-        body: SafeArea(
+        // Бусад хуудасны AI товчтой ижил загвар (чирж байрлуулна)
+        body: AiTovchBairluulagch(
+          tovch: AiTovch(
+            tooltip: 'Тусламжийн чат',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SupportChatScreen()),
+            ),
+          ),
+          child: SafeArea(
           child: RefreshIndicator(
             onRefresh: _refreshTasks,
             color: c.brandGreen,
@@ -1745,13 +1754,6 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
               ),
             ),
           ),
-        ),
-        // Бусад хуудасны AI товчтой ижил загвар
-        floatingActionButton: AiTovch(
-          tooltip: 'Тусламжийн чат',
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const SupportChatScreen()),
           ),
         ),
       ),

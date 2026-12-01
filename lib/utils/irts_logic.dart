@@ -282,26 +282,40 @@ int _tsagMinut(String? t) {
   return (int.tryParse(p[0]) ?? 0) * 60 + (int.tryParse(p[1]) ?? 0);
 }
 
-/// Нэг өдрийн хуваарьт минут (цайны цагийг хасна)
-int odriinKhuvaartMinut(Map? barilga, DateTime udur) {
-  final kh = odriinKhuvaari(barilga, udur);
+/// Нэг өдрийн хуваарьт минут (цайны цагийг хасна).
+/// Жилийн календарь (bayaruud) тооцно — irtsBack fondTsagTootsoolol.js
+/// ajlynOdorFondToolyo-тэй ижил: баяр/амралт = 0, хагас өдөр = тал,
+/// нөхөн ажиллах өдөр = хуваарийн цаг.
+int odriinKhuvaartMinut(Map? barilga, DateTime udur, [List<Map<String, dynamic>> bayaruud = const []]) {
+  final angilal = odriinAngilal(barilga, udur, bayaruud);
+  final kh = angilal.khuvaari;
   if (kh == null) return 0;
   var m = _tsagMinut(kh['khaakhTsag']) - _tsagMinut(kh['neekhTsag']);
   final tsaiAshiglakh = (barilga?['tokhirgoo'] as Map?)?['tsainiiTsagAshiglakhEsekh'] ?? true;
   if (tsaiAshiglakh == true) {
     m -= (_tsagMinut(kh['tsainiiKhaakhTsag']) - _tsagMinut(kh['tsainiiNeekhTsag'])).clamp(0, 600);
   }
-  return m.clamp(0, 24 * 60);
+  m = m.clamp(0, 24 * 60);
+  return angilal.angilal == 'hagas' ? (m / 2).round() : m;
 }
 
-SarynDun sarynDunTootsoo(List<Map> irtsuud, Map? barilga, DateTime sar) =>
-    khugatsaanyDunTootsoo(irtsuud, barilga, DateTime(sar.year, sar.month, 1), DateTime(sar.year, sar.month + 1, 1));
+/// Тухайн өдөр ажлын өдөр эсэх (баяр/нөхөн ажиллах/хагас өдрийг тооцсон)
+bool ajlynOdorEsekh(Map? barilga, DateTime udur, [List<Map<String, dynamic>> bayaruud = const []]) {
+  final a = odriinAngilal(barilga, udur, bayaruud).angilal;
+  return a == 'ajil' || a == 'hagas';
+}
+
+SarynDun sarynDunTootsoo(List<Map> irtsuud, Map? barilga, DateTime sar,
+        {List<Map<String, dynamic>> bayaruud = const []}) =>
+    khugatsaanyDunTootsoo(irtsuud, barilga, DateTime(sar.year, sar.month, 1), DateTime(sar.year, sar.month + 1, 1),
+        bayaruud: bayaruud);
 
 /// [ekh, tug) хугацааны нэгтгэл (өдөр / 7 хоног / сар)
-SarynDun khugatsaanyDunTootsoo(List<Map> irtsuud, Map? barilga, DateTime ekh, DateTime tug) {
+SarynDun khugatsaanyDunTootsoo(List<Map> irtsuud, Map? barilga, DateTime ekh, DateTime tug,
+    {List<Map<String, dynamic>> bayaruud = const []}) {
   var khuvaart = 0, ajlynUdur = 0;
   for (var d = DateTime(ekh.year, ekh.month, ekh.day); d.isBefore(tug); d = DateTime(d.year, d.month, d.day + 1)) {
-    final m = odriinKhuvaartMinut(barilga, d);
+    final m = odriinKhuvaartMinut(barilga, d, bayaruud);
     if (m > 0) {
       khuvaart += m;
       ajlynUdur++;
@@ -340,15 +354,28 @@ String tsagMinutTekst(int minut) {
 }
 
 
+/// Өнөөдрийг агуулсан цалингийн сар: тухайн сарын (ажлын өдрөөр тохируулсан)
+/// хугацаанаас өмнө бол өмнөх сар, хойно бол дараах сар.
+/// Ж: 12/01, хугацаа 12.04–01.04 бол 11-р сар (11.05–12.03).
+DateTime odooginTsalingiinSar(Map? barilga, DateTime odoo,
+    {List<Map<String, dynamic>> bayaruud = const []}) {
+  final udur = DateTime(odoo.year, odoo.month, odoo.day);
+  final ue = tsalingiinUeShat(odoo.year, odoo.month, barilga, bayaruud: bayaruud);
+  if (udur.isBefore(ue.first.$2)) return DateTime(odoo.year, odoo.month - 1);
+  if (!udur.isBefore(ue.last.$3)) return DateTime(odoo.year, odoo.month + 1);
+  return DateTime(odoo.year, odoo.month);
+}
+
 /// Хос цалингийн 2 үе шат — irtsBack services/fondTsagTootsoolol.js
 /// davkharKhugatsaaTseverAvya-тай ижил дүрэм ([ekh, tug) хэлбэрээр, tug-гүй).
 /// Тохиргоогүй бол сарыг 1–15, 16–сүүл гэж хоёр хуваана.
 /// буцаах: [(ner, ekh, tug)] — tug нь дараагийн өдөр (оролцохгүй)
-List<(String, DateTime, DateTime)> tsalingiinUeShat(int jil, int sar, Map? barilga) {
+List<(String, DateTime, DateTime)> tsalingiinUeShat(int jil, int sar, Map? barilga,
+    {List<Map<String, dynamic>> bayaruud = const []}) {
   final t = barilga?['tokhirgoo'] as Map? ?? const {};
   final ehnii = (t['ehniiTsalinOgnoo'] as num?)?.toInt();
   final suuliin = (t['suuliinTsalinOgnoo'] as num?)?.toInt();
-  if (ehnii == null || suuliin == null || ehnii == suuliin) {
+  if (t['khoyorTsalinEsekh'] != true || ehnii == null || suuliin == null || ehnii == suuliin) {
     return [
       ('1–15', DateTime(jil, sar, 1), DateTime(jil, sar, 16)),
       ('16–сүүл', DateTime(jil, sar, 16), DateTime(jil, sar + 1, 1)),
@@ -363,8 +390,23 @@ List<(String, DateTime, DateTime)> tsalingiinUeShat(int jil, int sar, Map? baril
   final p1Ekh = DateTime(p1Sar.year, p1Sar.month, tushaa(p1Sar.year, p1Sar.month, suuliin));
   final p2Sar = suuliin > ehnii ? DateTime(jil, sar) : DateTime(jil, sar + 1);
   final p2Tug = DateTime(p2Sar.year, p2Sar.month, tushaa(p2Sar.year, p2Sar.month, suuliin));
+  // irtsBack davkharKhugatsaaAvya: цалин бодох өдөр амралтын өдөр (Бя/Ня, баяр)
+  // таарвал өмнөх ажлын өдөр рүү урагшилна (ж: 12/5 Бямба → 12/4 Баасан),
+  // үе шат нь дараагийн цалин бодох өдрийн өмнөх сүүлийн ажлын өдрөөр дуусна.
+  DateTime omnokhAjlyn(DateTime d) {
+    var x = DateTime(d.year, d.month, d.day);
+    for (var i = 0; i < 31 && !ajlynOdorEsekh(barilga, x, bayaruud); i++) {
+      x = DateTime(x.year, x.month, x.day - 1);
+    }
+    return x;
+  }
+  DateTime daraaOdor(DateTime d) => DateTime(d.year, d.month, d.day + 1);
+  DateTime omnokhOdor(DateTime d) => DateTime(d.year, d.month, d.day - 1);
+  final tasalbar1 = omnokhAjlyn(p1Ekh);
+  final tasalbarEhnii = omnokhAjlyn(DateTime(jil, sar, ehniiOdor));
+  final tasalbar2 = omnokhAjlyn(p2Tug);
   return [
-    ('Эхний цалин', p1Ekh, DateTime(jil, sar, ehniiOdor)),
-    ('Сүүлийн цалин', DateTime(jil, sar, ehniiOdor), p2Tug),
+    ('Эхний цалин', tasalbar1, daraaOdor(omnokhAjlyn(omnokhOdor(tasalbarEhnii)))),
+    ('Сүүлийн цалин', tasalbarEhnii, daraaOdor(omnokhAjlyn(omnokhOdor(tasalbar2)))),
   ];
 }

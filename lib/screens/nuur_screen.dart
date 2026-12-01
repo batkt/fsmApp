@@ -47,6 +47,7 @@ class NuurScreen extends StatefulWidget {
 
 class _NuurScreenState extends State<NuurScreen> {
   Map<String, dynamic>? _barilga;
+  List<Map<String, dynamic>> _bayaruud = const [];
   List<Map<String, dynamic>> _sarynIrts = [];
   int? _khuleegdejBui;
   int? _idevkhteiDaalgavar;
@@ -118,6 +119,7 @@ class _NuurScreenState extends State<NuurScreen> {
       await _ayulgui(() async => _barilga = await IrtsService.barilgaAvya());
     }
     await Future.wait([
+      if (widget.irtsKharagdakh) _ayulgui(() async => _bayaruud = await IrtsService.bayarOdruud()),
       _ayulgui(() async {
         final a = await IrtsService.miniiCv();
         _cvKhuvi = cvNiitKhuvi(a);
@@ -175,7 +177,7 @@ class _NuurScreenState extends State<NuurScreen> {
     final c = context.colors;
     final user = AuthService.currentUser;
     final now = DateTime.now();
-    final dun = sarynDunTootsoo(_sarynIrts, _barilga, DateTime(now.year, now.month));
+    final dun = sarynDunTootsoo(_sarynIrts, _barilga, DateTime(now.year, now.month), bayaruud: _bayaruud);
     final deedZai = MediaQuery.paddingOf(context).top;
 
     // Үйлчилгээнүүд (апп-лаунчер маягийн сүлжээ)
