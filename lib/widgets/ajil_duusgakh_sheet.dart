@@ -64,6 +64,8 @@ class _Songolt extends _BaraaInfo {
     final v = utga;
     if (too.text.trim().isEmpty) return 'Тоо оруулна уу';
     if (v == null || v <= 0) return 'Тоо буруу байна';
+    // Кг, литрийг бутархайгаар оруулж болно; бусад нэгж бүхэл тоо байна.
+    if (negj != 'kg' && negj != 'litr' && v != v.roundToDouble()) return 'Бүхэл тоо оруулна уу';
     if (v - deedToo > 1e-6) return 'Үлдэгдэл хүрэлцэхгүй (${_too(deedToo)})';
     return null;
   }
