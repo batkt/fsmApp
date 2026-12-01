@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../models/cleaning_task.dart';
 import '../services/irts_service.dart';
+import '../services/irts_socket.dart';
 import '../services/push_notification_service.dart';
 import '../services/task_service.dart';
 import '../services/timezone_service.dart';
@@ -49,6 +50,8 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
   /// "Гарах") болж хувирахад давхар товшилтоор санамсаргүй бүртгэхээс сэргийлнэ.
   bool _khuleelt = false;
   Timer? _khuleeltTimer;
+  StreamSubscription? _socketSub;
+  Timer? _socketDebounce;
   String? _aldaa;
   int _tab = 0; // 0 = цаг бүртгэл, 1 = хүсэлт
   Timer? _tsag;
@@ -64,6 +67,13 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _achaallaya();
+    // Вебээс хүсэлт батлах, ирц засах зэрэгт өөрийн ирц/хүсэлтийг шууд шинэчилнэ
+    _socketSub = IrtsSocket.minii.listen((_) {
+      _socketDebounce?.cancel();
+      _socketDebounce = Timer(const Duration(milliseconds: 500), () {
+        if (mounted && !_burtgej) _achaallaya();
+      });
+    });
     _tsag = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted) setState(() => _odoo = DateTime.now());
     });
@@ -73,6 +83,8 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
   void dispose() {
     _tsag?.cancel();
     _khuleeltTimer?.cancel();
+    _socketSub?.cancel();
+    _socketDebounce?.cancel();
     _impuls.dispose();
     super.dispose();
   }

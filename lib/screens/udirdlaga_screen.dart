@@ -1,7 +1,10 @@
 import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 
+import 'dart:async';
+
 import '../services/irts_service.dart';
+import '../services/irts_socket.dart';
 import '../theme/app_theme.dart';
 import '../utils/irts_logic.dart';
 
@@ -29,15 +32,32 @@ class _UdirdlagaScreenState extends State<UdirdlagaScreen> {
   bool _achaallaj = true;
   String? _aldaa;
   String? _shuult; // төлөвөөр шүүх
+  StreamSubscription? _socketSub;
+  Timer? _socketDebounce;
 
   @override
   void initState() {
     super.initState();
     _achaallaya();
+    // Ажилтнууд ирц бүртгэх, шинэ хүсэлт ирэх, вебээс шийдвэрлэхэд шууд шинэчилнэ
+    _socketSub = IrtsSocket.stream.listen((_) {
+      _socketDebounce?.cancel();
+      _socketDebounce = Timer(const Duration(milliseconds: 500), () {
+        if (mounted) _achaallaya(chimeegui: true);
+      });
+    });
   }
 
-  Future<void> _achaallaya() async {
-    setState(() => _achaallaj = true);
+  @override
+  void dispose() {
+    _socketSub?.cancel();
+    _socketDebounce?.cancel();
+    super.dispose();
+  }
+
+  /// [chimeegui] — socket-оор шинэчлэхэд ачаалах дүрс харуулахгүй
+  Future<void> _achaallaya({bool chimeegui = false}) async {
+    if (!chimeegui) setState(() => _achaallaj = true);
     try {
       await IrtsService.barilgaAvya();
       final res = await Future.wait([

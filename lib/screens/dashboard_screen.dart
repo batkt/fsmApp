@@ -438,6 +438,27 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
       }
     });
 
+    // Өөр хэрэглэгч ажил устгахад жагсаалтаас шууд хасна
+    SocketService.onTaskDeleted((data) {
+      if (!mounted) return;
+      final projectId = (data['projectId'] ?? '').toString();
+      if (_selectedProjectId == null || _selectedProjectId == 'all' || projectId == _selectedProjectId) {
+        _refreshTasks();
+      }
+    });
+
+    // Төсөл устгагдвал төсөл, ажлын жагсаалтыг шинэчилнэ
+    SocketService.onProjectDeleted((data) {
+      if (!mounted) return;
+      // Сонгосон төсөл устсан бол "Бүгд" рүү шилжинэ
+      if (_selectedProjectId == (data['projectId'] ?? '').toString()) {
+        setState(() => _selectedProjectId = 'all');
+        ProjectService.activeProject.value = null;
+      }
+      _loadProjects();
+      _refreshTasks();
+    });
+
     // Listen for project created events
     SocketService.onProjectCreated((projectData) {
       if (!mounted) return;
@@ -495,6 +516,8 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
     SocketService.offTaskUpdated();
     SocketService.offProjectCreated();
     SocketService.offProjectUpdated();
+    SocketService.offTaskDeleted();
+    SocketService.offProjectDeleted();
     super.dispose();
   }
 

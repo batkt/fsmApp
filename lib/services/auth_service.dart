@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'irts_socket.dart';
 
 class AuthUser {
   final String id;
@@ -590,6 +591,7 @@ class AuthService {
   static Future<void> logout({String? shaltgaanKey}) async {
     garaltiinShaltgaan = shaltgaanKey == null ? null : garaltiinShaltgaanuud[shaltgaanKey];
     automataarGarakh.value = null;
+    IrtsSocket.salgakh();
     _token = null;
     _currentUser = null;
     final prefs = await _getPrefs();

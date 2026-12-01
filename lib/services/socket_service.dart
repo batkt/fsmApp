@@ -201,6 +201,7 @@ class SocketService {
   static final List<void Function(Map<String, dynamic>)> _taskDeletedListeners = [];
   static final List<void Function(Map<String, dynamic>)> _projectCreatedListeners = [];
   static final List<void Function(Map<String, dynamic>)> _projectUpdatedListeners = [];
+  static final List<void Function(Map<String, dynamic>)> _projectDeletedListeners = [];
   static final List<void Function(Map<String, dynamic>)> _kpiUpdatedListeners = [];
   
   /// Listen for task created events.
@@ -338,6 +339,27 @@ class SocketService {
       _projectUpdatedListeners.clear();
     }
     if (_projectUpdatedListeners.isEmpty) _socket?.off('project_updated');
+  }
+
+  /// Төсөл устгагдсан дохио
+  static void onProjectDeleted(void Function(Map<String, dynamic> project) callback) {
+    if (_projectDeletedListeners.isEmpty) {
+      _socket?.on('project_deleted', (data) {
+        if (data is Map<String, dynamic>) {
+          for (var cb in _projectDeletedListeners.toList()) cb(data);
+        }
+      });
+    }
+    _projectDeletedListeners.add(callback);
+  }
+
+  static void offProjectDeleted([void Function(Map<String, dynamic>)? callback]) {
+    if (callback != null) {
+      _projectDeletedListeners.remove(callback);
+    } else {
+      _projectDeletedListeners.clear();
+    }
+    if (_projectDeletedListeners.isEmpty) _socket?.off('project_deleted');
   }
 
   /// Join notification room for a user.

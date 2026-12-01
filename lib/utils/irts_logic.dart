@@ -10,11 +10,11 @@ extension IrtsUildelNer on IrtsUildel {
   /// Товч дээрх үйлдэл (хийх гэж буй зүйл)
   String get tovch => switch (this) {
         IrtsUildel.orokh => 'Орох',
-        IrtsUildel.chuluunaasOrokh => 'Орох',
-        IrtsUildel.tsainiiGarakh => 'Цайнд гарах',
-        IrtsUildel.tsainiiOrokh => 'Цайнаас орох',
+        IrtsUildel.chuluunaasOrokh => 'Орох (ч)',
+        IrtsUildel.tsainiiGarakh => 'Гарах (ц)',
+        IrtsUildel.tsainiiOrokh => 'Орох (ц)',
         IrtsUildel.garakh => 'Гарах',
-        IrtsUildel.garakhChuluu => 'Гарах (чөлөө)',
+        IrtsUildel.garakhChuluu => 'Гарах (ч)',
         IrtsUildel.garakhHulee => 'Гарах',
         IrtsUildel.khuleekh => 'Хүлээнэ үү',
         IrtsUildel.duussan => 'Өнөөдрийн ажил дууссан',

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
 import '../services/irts_service.dart';
+import '../services/irts_socket.dart';
 import '../services/notification_service.dart';
 import '../services/push_notification_service.dart';
 import '../theme/app_theme.dart';
@@ -47,6 +48,7 @@ class MedegdelKhonkh extends StatefulWidget {
 class _MedegdelKhonkhState extends State<MedegdelKhonkh> {
   int _unshaagui = 0;
   Timer? _timer;
+  StreamSubscription? _socketSub;
 
   // FSM+irts хэрэглэгч хоёр системийн мэдэгдлийг хоёуланг нь харна
   bool get _fsm => !(AuthService.currentUser?.irtsEsekh ?? false);
@@ -57,11 +59,14 @@ class _MedegdelKhonkhState extends State<MedegdelKhonkh> {
     super.initState();
     _toogoo();
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => _toogoo());
+    // Хүсэлт шийдвэрлэгдэх, шинэ хүсэлт ирэхэд шууд шинэчилнэ
+    _socketSub = IrtsSocket.stream.listen((_) => _toogoo());
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _socketSub?.cancel();
     super.dispose();
   }
 
