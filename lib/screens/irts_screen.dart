@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../models/cleaning_task.dart';
 import '../services/irts_service.dart';
+import '../services/push_notification_service.dart';
 import '../services/task_service.dart';
 import '../services/timezone_service.dart';
 import '../theme/app_theme.dart';
@@ -44,6 +45,10 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
   DateTime _odoo = DateTime.now();
   bool _achaallaj = true;
   bool _burtgej = false;
+  /// Бүртгэсний дараах богино түр хүлээлт — товч дараагийн үйлдэл (жишээ нь
+  /// "Гарах") болж хувирахад давхар товшилтоор санамсаргүй бүртгэхээс сэргийлнэ.
+  bool _khuleelt = false;
+  Timer? _khuleeltTimer;
   String? _aldaa;
   int _tab = 0; // 0 = цаг бүртгэл, 1 = хүсэлт
   Timer? _tsag;
@@ -67,6 +72,7 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
   @override
   void dispose() {
     _tsag?.cancel();
+    _khuleeltTimer?.cancel();
     _impuls.dispose();
     super.dispose();
   }
@@ -99,6 +105,7 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
         _achaallaj = false;
         _odoo = DateTime.now();
       });
+      _tsainiiSanuulga();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -106,6 +113,36 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
         _aldaa = e is IrtsAldaa ? e.message : 'Ирцийн сервертэй холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.';
       });
     }
+  }
+
+  /// Цайны цаг эхлэх/дуусах үед утсанд сануулга товлоно.
+  /// - Эхлэх: ирсэн, гараагүй, цайнд гараагүй, тэр үед чөлөөтэй биш бол.
+  /// - Дуусах: цайнд гарсан боловч буцаж ороогүй бол.
+  void _tsainiiSanuulga() {
+    final irts = _unuudur;
+    final now = DateTime.now();
+    final tokhirgoo = _barilga?['tokhirgoo'] as Map? ?? const {};
+    final tsag = odriinKhuvaari(_barilga, now);
+    final ekh = tsagiigOgnoo(tsag?['tsainiiNeekhTsag'], now);
+    final tug = tsagiigOgnoo(tsag?['tsainiiKhaakhTsag'], now);
+    final idevkhtei = (tokhirgoo['tsainiiTsagAshiglakhEsekh'] ?? true) == true &&
+        irts?['irsenTsag'] != null &&
+        irts?['yawsanTsag'] == null &&
+        irts?['amralt'] == null &&
+        irts?['tuluv'] != 'amralt';
+    final tsaiGarsan = irts?['tsainiiGarsanTsag'] != null;
+    final tsaiIrsen = irts?['tsainiiIrsenTsag'] != null;
+    // Цайны цаг эхлэхэд батлагдсан чөлөөтэй бол "цайны цаг боллоо" хэрэггүй
+    final chuluundBaina = ekh != null &&
+        asArray(irts?['chuluuniiTurul']).any((u) {
+          final e = ognooUnshikh(u['ekhlekhOgnoo']);
+          final d = ognooUnshikh(u['duusakhOgnoo']);
+          return e != null && d != null && !ekh.isBefore(e) && ekh.isBefore(d);
+        });
+    PushNotificationService.tsainiiSanuulgaTovlokh(
+      neekh: idevkhtei && !tsaiGarsan && !chuluundBaina ? ekh : null,
+      khaakh: idevkhtei && tsaiGarsan && !tsaiIrsen ? tug : null,
+    );
   }
 
   /// Өнөөдөр "Хийгдэж байна" төлөвтэй үлдсэн өөрийн ажлууд.
@@ -174,7 +211,7 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
 
   Future<void> _burtguulye(IrtsUildel uildel) async {
     final turul = uildel.turul;
-    if (turul == null || _burtgej) return;
+    if (turul == null || _burtgej || _khuleelt) return;
     setState(() => _burtgej = true);
     // Орой гарахад өнөөдрийн "Хийгдэж байна" ажлыг шалгана (чөлөөнд гарахад биш)
     if (uildel == IrtsUildel.garakh && !await _garakhShalgakh()) {
@@ -183,6 +220,13 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
     }
     try {
       await IrtsService.burtguulye(turul);
+      if (mounted) {
+        _khuleelt = true;
+        _khuleeltTimer?.cancel();
+        _khuleeltTimer = Timer(const Duration(seconds: 3), () {
+          if (mounted) setState(() => _khuleelt = false);
+        });
+      }
       await _achaallaya();
       if (mounted) _medegdel('${uildel.burtgesen}, ${_hm(DateTime.now())}');
     } catch (e) {
@@ -237,7 +281,7 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
       odoo: _odoo,
       barilga: _barilga,
       uildel: uildel,
-      burtgej: _burtgej,
+      burtgej: _burtgej || _khuleelt,
       impuls: _impuls,
       onTap: () => _burtguulye(uildel),
       onLogout: widget.onLogout,
@@ -875,7 +919,7 @@ class _TomTab extends StatelessWidget {
                 const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(color: const Color(0xFFF59E0B), borderRadius: BorderRadius.circular(99)),
+                  decoration: BoxDecoration(color: const Color(0xFFE11D48), borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white, width: 1.5)),
                   child: Text('$too', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Colors.white)),
                 ),
               ],

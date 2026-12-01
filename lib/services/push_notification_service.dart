@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import '../models/notification_model.dart';
 
 /// Service for showing push notifications (local notifications)
@@ -323,6 +325,57 @@ class PushNotificationService {
   }
 
   /// Cancel a notification
+  // ── Цайны цагийн сануулга (утсан дээр урьдчилан товлосон) ──
+
+  static const int _tsaiEkhId = 910001;
+  static const int _tsaiTugId = 910002;
+  static bool _tzBelen = false;
+
+  /// Өнөөдрийн цайны сануулгуудыг дахин товлоно: [neekh] — "Цайны цаг боллоо",
+  /// [khaakh] — "Цайны цаг дууслаа". null эсвэл өнгөрсөн цагийг товлохгүй.
+  /// Ирцийн бүртгэл өөрчлөгдөх бүрт дуудаж, хуучин товлолыг цуцална.
+  static Future<void> tsainiiSanuulgaTovlokh({DateTime? neekh, DateTime? khaakh}) async {
+    try {
+      if (!_initialized) await initialize();
+      await _notifications.cancel(_tsaiEkhId);
+      await _notifications.cancel(_tsaiTugId);
+      if (!await isPermissionGranted()) return;
+      if (!_tzBelen) {
+        tzdata.initializeTimeZones();
+        _tzBelen = true;
+      }
+      Future<void> tovlo(int id, DateTime? tsag, String garchig, String text) async {
+        if (tsag == null || !tsag.isAfter(DateTime.now())) return;
+        await _notifications.zonedSchedule(
+          id,
+          garchig,
+          text,
+          tz.TZDateTime.from(tsag, tz.UTC),
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              'task_notifications',
+              'Task Notifications',
+              channelDescription: 'Notifications for task updates',
+              importance: Importance.high,
+              priority: Priority.high,
+              icon: '@drawable/ic_notification',
+              styleInformation: BigTextStyleInformation(text, contentTitle: garchig),
+            ),
+            iOS: const DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          payload: '{type: irtsSanuulga}',
+        );
+      }
+
+      await tovlo(_tsaiEkhId, neekh, 'Цайны цаг боллоо', 'Цайны цаг боллоо, бүртгэлээ дарна уу.');
+      await tovlo(_tsaiTugId, khaakh, 'Цайны цаг дууслаа', 'Цайны цаг дууслаа, бүртгэлээ дарна уу.');
+    } catch (e) {
+      debugPrint('[PushNotification] Цайны сануулга товлож чадсангүй: $e');
+    }
+  }
+
   static Future<void> cancel(int notificationId) async {
     await _notifications.cancel(notificationId);
   }
