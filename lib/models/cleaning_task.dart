@@ -225,7 +225,7 @@ class CleaningTask {
   final List<TaskZurag> hariutsagchZurag; // Original images from task creator
   final List<TaskZurag> ajiltanZurag; // Images uploaded by employees
   List<AjiltanTsag> ajiltanTsag; // Time tracking entries
-  final List<Baraa> baraa; // Items/materials assigned to the task
+  List<Baraa> baraa; // Items/materials assigned to the task
   final DateTime? completedAt;
   final DateTime? ekhlekhOgnoo;
   final DateTime? duusakhOgnoo;

@@ -45,19 +45,46 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
     super.dispose();
   }
 
-  Future<void> _updateBaraa(Baraa oldBaraa, Baraa newBaraa) async {
-    final List<Baraa> updatedList = t.baraa.map((b) => b == oldBaraa ? newBaraa : b).toList();
-    
-    // Update API
+  Future<void> _updateBaraa(Baraa oldBaraa, Baraa newBaraa) =>
+      _saveBaraaList(t.baraa.map((b) => b == oldBaraa ? newBaraa : b).toList());
+
+  /// Төлөвлөгөөнд материал оноогоогүй үед ажилтан бүртгэлтэй материалаас нэмнэ.
+  Future<void> _addBaraa(Baraa newBaraa) =>
+      _saveBaraaList([...t.baraa, newBaraa]);
+
+  void _openBaraaSelector({Baraa? placeholder}) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => BaraaSelector(
+        placeholder: placeholder ??
+            Baraa(baraaId: '', ner: '', negj: '', too: 0, une: 0, niitUne: 0),
+        baiguullagiinId: t.baiguullagiinId,
+        barilgiinId: t.buildingId,
+        onSelected: (selected) {
+          Navigator.pop(sheetCtx);
+          if (placeholder != null) {
+            _updateBaraa(placeholder, selected);
+          } else {
+            _addBaraa(selected);
+          }
+        },
+      ),
+    );
+  }
+
+  Future<void> _saveBaraaList(List<Baraa> updatedList) async {
+    // Backend (taskZasakh) өөрчлөлтийн зөрүүгээр агуулахын үлдэгдлийг хасна.
     final success = await TaskService.update(t.id, {
       'baraa': updatedList.map((b) => b.toJson()).toList(),
     });
+    if (!mounted) return;
 
     if (success) {
-      setState(() {
-        t.baraa.clear();
-        t.baraa.addAll(updatedList);
-      });
+      setState(() => t.baraa = updatedList);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Материал амжилттай хадгалагдлаа')),
       );
@@ -767,14 +794,44 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                         ),
                         if (t.baraa.isEmpty) ...[
                           SizedBox(height: context.rSpacing(12)),
-                          Text(
-                            'Бараа байхгүй байна',
-                            style: TextStyle(
-                              fontSize: context.rFontSize(12),
-                              color: c.mutedForeground,
-                              fontStyle: FontStyle.italic,
+                          if (done)
+                            Text(
+                              'Бараа байхгүй байна',
+                              style: TextStyle(
+                                fontSize: context.rFontSize(12),
+                                color: c.mutedForeground,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            )
+                          else
+                            InkWell(
+                              borderRadius: BorderRadius.circular(context.rRadius(12)),
+                              onTap: () => _openBaraaSelector(),
+                              child: Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(context.rSpacing(12)),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF18F02).withOpacity(0.05),
+                                  borderRadius: BorderRadius.circular(context.rRadius(12)),
+                                  border: Border.all(color: const Color(0xFFF18F02).withOpacity(0.3)),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.add_circle_outline, color: const Color(0xFFF18F02), size: context.rIconSize(20)),
+                                    SizedBox(width: context.rSpacing(8)),
+                                    Text(
+                                      'Материал нэмэх',
+                                      style: TextStyle(
+                                        fontSize: context.rFontSize(14),
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color(0xFFF18F02),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
                         ] else ...[
                           ...t.baraa.map((baraa) {
                             if (baraa.ner.isEmpty) {
@@ -783,22 +840,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                                 child: InkWell(
                                   onTap: () {
                                     if (done) return;
-                                    showModalBottomSheet(
-                                      context: context,
-                                      isScrollControlled: true,
-                                      shape: const RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                                      ),
-                                      builder: (_) => BaraaSelector(
-                                        placeholder: baraa,
-                                        baiguullagiinId: t.baiguullagiinId,
-                                        barilgiinId: t.buildingId,
-                                        onSelected: (updatedBaraa) {
-                                          Navigator.pop(context);
-                                          _updateBaraa(baraa, updatedBaraa);
-                                        },
-                                      ),
-                                    );  
+                                    _openBaraaSelector(placeholder: baraa);
                                   },
                                   child: Container(
                                     padding: EdgeInsets.all(context.rSpacing(12)),
