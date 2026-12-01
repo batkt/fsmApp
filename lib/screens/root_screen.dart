@@ -1,6 +1,7 @@
 import 'ai_tuslakh_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../services/irts_service.dart';
 import 'package:flutter/services.dart';
 
 import '../services/auth_service.dart';
@@ -354,7 +355,10 @@ class _HomeShellState extends State<_HomeShell> {
         'irts': ['/khyanalt/irts', '/khyanalt/chuluu'],
       },
     );
-    final irtsKharagdakh = irtsModul.kharagdakh(user);
+    // irts идэвхтэй байгууллага: хүсэлт (Нүүр → Хүсэлт) бүгдэд харагдана.
+    // Admin ирц бүртгэдэггүй — Ирц таб / ирцийн хэсгүүд Admin-д харагдахгүй.
+    final khuseltKharagdakh = irtsModul.kharagdakh(user);
+    final irtsKharagdakh = khuseltKharagdakh && !IrtsService.adminEsekh;
     // Ажил менежмент (FSM): FSM бүртгэлд үргэлж, irts бүртгэлд байгууллагад
     // zevtabs-ийн "Ажил менежмент" (/khyanalt/uilchilgee/...) цонх сонгогдсон
     // бөгөөд ажилтанд (эсвэл Admin) олгогдсон үед харагдана.
@@ -374,7 +378,7 @@ class _HomeShellState extends State<_HomeShell> {
     );
     final tsalinKharagdakh = tsalinModul.kharagdakh(user);
     // Нүүр нь хэд хэдэн модулийг холбох төв
-    final nuurKhereg = irtsKharagdakh || tsalinKharagdakh || daalgavarKharagdakh;
+    final nuurKhereg = khuseltKharagdakh || tsalinKharagdakh || daalgavarKharagdakh;
     // Нүүр: доод цэсэнд багтаагүй модулиудыг үйлчилгээ болгон харуулна
     FsmModul nuurModul(List<(IconData, String)> busad) => FsmModul(
           Icons.home_rounded,
@@ -382,6 +386,7 @@ class _HomeShellState extends State<_HomeShell> {
           NuurScreen(
             key: ValueKey('nuur-${user?.id}'),
             irtsKharagdakh: irtsKharagdakh,
+            khuseltKharagdakh: khuseltKharagdakh,
             daalgavarKharagdakh: daalgavarKharagdakh,
             tsalinKharagdakh: tsalinKharagdakh,
             busadModuluud: busad,
@@ -399,7 +404,7 @@ class _HomeShellState extends State<_HomeShell> {
         CleanerDashboardScreen(onLogout: widget.onLogout, irtsKharagdakh: irtsKharagdakh),
         systemuud: fsmSystemuud,
       ),
-      irtsModul,
+      if (irtsKharagdakh) irtsModul,
       const FsmModul(
         Icons.dashboard_customize_rounded,
         'Удирдлага',

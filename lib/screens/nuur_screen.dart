@@ -1,5 +1,7 @@
 import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
+import 'khuselt_screen.dart';
+import 'amraltiin_khuvaari_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
@@ -22,6 +24,7 @@ class NuurScreen extends StatefulWidget {
   const NuurScreen({
     super.key,
     required this.irtsKharagdakh,
+    this.khuseltKharagdakh = false,
     required this.daalgavarKharagdakh,
     required this.onModulNeey,
     this.tsalinKharagdakh = false,
@@ -34,6 +37,8 @@ class NuurScreen extends StatefulWidget {
 
   /// Ирц модульд эрхтэй эсэх (хуваарь, ирц, хүсэлтийн хэсгүүд)
   final bool irtsKharagdakh;
+  /// "Хүсэлт" хуудас (irts идэвхтэй бол Admin-д ч харагдана)
+  final bool khuseltKharagdakh;
   final bool daalgavarKharagdakh;
   /// zevtabs-д Цалин модуль сонгогдсон эсэх
   final bool tsalinKharagdakh;
@@ -114,7 +119,7 @@ class _NuurScreenState extends State<NuurScreen> {
 
   Future<void> _achaallaya() async {
     final now = DateTime.now();
-    if (widget.irtsKharagdakh) {
+    if (widget.irtsKharagdakh || widget.khuseltKharagdakh) {
       // Барилга эхэлж (Admin бол байгууллагын эхний барилга сонгогдоно)
       await _ayulgui(() async => _barilga = await IrtsService.barilgaAvya());
     }
@@ -129,13 +134,10 @@ class _NuurScreenState extends State<NuurScreen> {
         final prefs = await SharedPreferences.getInstance();
         _cvSanuulgaNuusan = prefs.getBool(_cvNuusanTulkhuur) ?? false;
       }),
-      if (widget.irtsKharagdakh && IrtsService.barilgiinId != null) ...[
+      if (widget.irtsKharagdakh && IrtsService.barilgiinId != null)
         _ayulgui(() async => _sarynIrts = await IrtsService.sarynIrts(DateTime(now.year, now.month))),
-        _ayulgui(() async {
-          final v = await IrtsService.miniiKhuseltuud();
-          _khuleegdejBui = v.where((h) => h['tuluv'] == 'huvlaj_baina').length;
-        }),
-      ],
+      if (widget.khuseltKharagdakh && IrtsService.barilgiinId != null)
+        _ayulgui(() async => _khuleegdejBui = await _khuleegdejToo()),
       if (widget.daalgavarKharagdakh)
         _ayulgui(() async {
           final v = await TaskService.myTasks();
@@ -144,6 +146,40 @@ class _NuurScreenState extends State<NuurScreen> {
         }),
     ]);
     if (mounted) setState(() => _achaallaj = false);
+  }
+
+  /// Амралт батлах эрхтэй (эсвэл Admin) — "Амралтын хуваарь" харагдана
+  bool _amraltErkhtei = false;
+
+  /// Хүсэлтийн тэмдэг: өөрийн хүлээгдэж буй + батлах ёстой хүсэлтүүд
+  Future<int> _khuleegdejToo() async {
+    var too = 0;
+    if (!IrtsService.adminEsekh) {
+      final v = await IrtsService.miniiKhuseltuud();
+      too += v.where((h) => h['tuluv'] == 'huvlaj_baina').length;
+    }
+    final erkhuud = await IrtsService.batlakhErkhuud();
+    _amraltErkhtei = erkhuud.contains('amralt');
+    if (erkhuud.isNotEmpty) {
+      final minii = IrtsService.ajiltan?.id;
+      final bukh = await IrtsService.bukhKhuseltuud();
+      too += bukh
+          .where((h) =>
+              h['tuluv'] == 'huvlaj_baina' &&
+              erkhuud.contains(h['turulKhuselt']) &&
+              h['ajiltniiId']?.toString() != minii)
+          .length;
+    }
+    return too;
+  }
+
+  Future<void> _khuseltNeey() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const KhuseltScreen()));
+    if (!mounted) return;
+    try {
+      final too = await _khuleegdejToo();
+      if (mounted) setState(() => _khuleegdejBui = too);
+    } catch (_) {}
   }
 
   String get _mendchilgee {
@@ -187,10 +223,13 @@ class _NuurScreenState extends State<NuurScreen> {
             () => widget.onModulNeey('Ирц')),
       if (widget.irtsKharagdakh)
         _Uilchilgee(Icons.bar_chart_rounded, 'Цаг бүртгэл', const [Color(0xFFF6B003), _brand], _tailanNeey),
-      if (widget.irtsKharagdakh)
+      if (widget.khuseltKharagdakh)
         _Uilchilgee(Icons.send_rounded, 'Хүсэлт', const [Color(0xFFFBBF24), Color(0xFFF97316)],
-            () => widget.onModulNeey('Ирц'),
+            _khuseltNeey,
             too: _khuleegdejBui ?? 0),
+      if (widget.khuseltKharagdakh && _amraltErkhtei)
+        _Uilchilgee(Icons.beach_access_rounded, 'Амралтын хуваарь', const [Color(0xFFA78BFA), Color(0xFF7C3AED)],
+            () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AmraltiinKhuvaariScreen()))),
       if (widget.daalgavarKharagdakh)
         _Uilchilgee(Icons.checklist_rounded, 'Даалгавар', const [Color(0xFF60A5FA), Color(0xFF2563EB)],
             () => widget.onModulNeey('Даалгавар'),
@@ -409,7 +448,7 @@ class _NuurScreenState extends State<NuurScreen> {
                           icon: Icons.hourglass_top_rounded,
                           text: '$_khuleegdejBui хүсэлт хүлээгдэж буй',
                           ungu: const Color(0xFFF97316),
-                          onTap: () => widget.onModulNeey('Ирц'),
+                          onTap: _khuseltNeey,
                         ),
                     ]),
                     const SizedBox(height: 18),

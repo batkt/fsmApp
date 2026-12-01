@@ -2,6 +2,7 @@ import '../widgets/ajiltan_zurag.dart';
 import 'package:flutter/material.dart';
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../services/irts_service.dart';
 import '../services/irts_socket.dart';
@@ -15,6 +16,35 @@ String _hm(DateTime? d) =>
     d == null ? '—' : '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 String _md(DateTime? d) =>
     d == null ? '' : '${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
+
+/// Татгалзах шалтгаан асуух (ажилтанд харагдана). Болих бол null.
+Future<String?> tatgalzakhShaltgaanAsuuya(BuildContext context) {
+  final ctrl = TextEditingController();
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Татгалзах шалтгаан'),
+      content: TextField(
+        controller: ctrl,
+        onTapOutside: (_) => FocusScope.of(ctx).unfocus(),
+        autofocus: true,
+        maxLines: 3,
+        maxLength: 300,
+        decoration: const InputDecoration(hintText: 'Ажилтанд харагдана', border: OutlineInputBorder()),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Болих')),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+          onPressed: () {
+            if (ctrl.text.trim().isNotEmpty) Navigator.pop(ctx, ctrl.text.trim());
+          },
+          child: const Text('Татгалзах'),
+        ),
+      ],
+    ),
+  );
+}
 
 /// Удирдлага (Admin): өдрийн бүх ажилтны ирц + чөлөө/амралтын хүсэлт шийдвэрлэх.
 class UdirdlagaScreen extends StatefulWidget {
@@ -109,33 +139,7 @@ class _UdirdlagaScreenState extends State<UdirdlagaScreen> {
     }
   }
 
-  Future<String?> _shaltgaanAsuuya() {
-    final ctrl = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Татгалзах шалтгаан'),
-        content: TextField(
-          controller: ctrl,
-          onTapOutside: (_) => FocusScope.of(ctx).unfocus(),
-          autofocus: true,
-          maxLines: 3,
-          maxLength: 300,
-          decoration: const InputDecoration(hintText: 'Ажилтанд харагдана', border: OutlineInputBorder()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Болих')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
-            onPressed: () {
-              if (ctrl.text.trim().isNotEmpty) Navigator.pop(ctx, ctrl.text.trim());
-            },
-            child: const Text('Татгалзах'),
-          ),
-        ],
-      ),
-    );
-  }
+  Future<String?> _shaltgaanAsuuya() => tatgalzakhShaltgaanAsuuya(context);
 
   void _medegdel(String text, {bool aldaa = false}) {
     if (!mounted) return;
@@ -308,13 +312,13 @@ class _UdirdlagaScreenState extends State<UdirdlagaScreen> {
         )
       else
         for (final h in khuleegdej)
-          _KhuseltKart(h: h, onZuvshuurukh: () => _shiidvel(h, 'zuvshurulusen'), onTatgalzakh: () => _shiidvel(h, 'tatgalzsan')),
+          KhuseltKart(h: h, onZuvshuurukh: () => _shiidvel(h, 'zuvshurulusen'), onTatgalzakh: () => _shiidvel(h, 'tatgalzsan')),
       if (shiidsen.isNotEmpty) ...[
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
           child: Text('Шийдвэрлэсэн', style: TextStyle(fontSize: 14, color: c.mutedForeground)),
         ),
-        for (final h in shiidsen) _KhuseltKart(h: h),
+        for (final h in shiidsen) KhuseltKart(h: h),
       ],
     ];
   }
@@ -483,8 +487,40 @@ class _AjiltanMur extends StatelessWidget {
   }
 }
 
-class _KhuseltKart extends StatelessWidget {
-  const _KhuseltKart({required this.h, this.onZuvshuurukh, this.onTatgalzakh});
+/// Хүсэлтийн хавсралт (өвчний бичиг)-ыг цонхонд харуулна. PDF бол урьдчилан харах боломжгүй.
+Future<void> _khavsraltKharuulya(BuildContext context, String huseltId) {
+  return showDialog(
+    context: context,
+    builder: (ctx) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: FutureBuilder<(Uint8List, String)>(
+        future: IrtsService.amraltHuseltKhavsralt(huseltId),
+        builder: (ctx, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const SizedBox(height: 220, child: Center(child: CircularProgressIndicator(color: _brand)));
+          }
+          if (snap.hasError || snap.data == null) {
+            return Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(snap.error?.toString() ?? 'Хавсралт татаж чадсангүй.', textAlign: TextAlign.center),
+            );
+          }
+          final (bytes, turul) = snap.data!;
+          if (!turul.startsWith('image/')) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('PDF хавсралтыг вэбээс харна уу.', textAlign: TextAlign.center),
+            );
+          }
+          return InteractiveViewer(child: Image.memory(bytes, fit: BoxFit.contain));
+        },
+      ),
+    ),
+  );
+}
+
+class KhuseltKart extends StatelessWidget {
+  const KhuseltKart({required this.h, this.onZuvshuurukh, this.onTatgalzakh});
   final Map h;
   final VoidCallback? onZuvshuurukh;
   final VoidCallback? onTatgalzakh;
@@ -549,6 +585,19 @@ class _KhuseltKart extends StatelessWidget {
           const SizedBox(height: 4),
           Text(h['tailbar'].toString(), style: TextStyle(fontSize: 14, color: c.primary)),
         ],
+        // Өвчтэй амралтын өвчний бичиг (батлахаас өмнө харах)
+        if (h['turulKhuselt'] == 'amralt' && (h['khavsralt'] as Map?)?['fileNer'] != null) ...[
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _khavsraltKharuulya(context, h['_id'].toString()),
+              icon: const Icon(Icons.description_rounded, size: 18),
+              label: const Text('Өвчний бичиг харах'),
+              style: TextButton.styleFrom(foregroundColor: _brand, padding: EdgeInsets.zero),
+            ),
+          ),
+        ],
         if (khuleegdej && onZuvshuurukh != null) ...[
           const SizedBox(height: 12),
           Row(children: [
@@ -577,7 +626,11 @@ class _KhuseltKart extends StatelessWidget {
               ),
             ),
           ]),
-        ] else if (!khuleegdej) ...[
+        ] else if (khuleegdej) ...[
+          const SizedBox(height: 6),
+          const Text('Хүлээгдэж буй',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFFD97706))),
+        ] else ...[
           const SizedBox(height: 6),
           Text(
             zuvshuursun

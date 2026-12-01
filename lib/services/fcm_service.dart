@@ -217,6 +217,13 @@ class FCMService {
         'appVersion': appVersion,
       };
 
+      // FSM-ээр нэвтэрсэн ч холбосон irts бүртгэлтэй бол irts ID-г нэмнэ —
+      // irtsBack-ийн хүсэлтийн push (батлагчдад) энэ ID-аар хайдаг.
+      final irtsId = AuthService.irtsUser?.id;
+      if (irtsId != null && irtsId.isNotEmpty && irtsId != ajiltniiId) {
+        payload['irtsAjiltniiId'] = irtsId;
+      }
+
       // Add optional fields if available
       if (user?.baiguullagaId != null && user!.baiguullagaId.isNotEmpty) {
         payload['baiguullagiinId'] = user.baiguullagaId;

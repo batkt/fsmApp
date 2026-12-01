@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../services/irts_service.dart';
 import '../theme/app_theme.dart';
@@ -131,6 +134,28 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
   String? _munguOlgokh;
   /// "Нөхөн чөлөө авах" эрхтэй эсэх (төрөл сонгох цонхонд харуулах)
   bool _nukhunErkhtei = false;
+  /// Өвчтэй амралтад заавал хавсаргах өвчний бичгийн зураг
+  Uint8List? _zuragBytes;
+  String? _zuragNer;
+
+  Future<void> _zuragSongokh(ImageSource source) async {
+    try {
+      final x = await ImagePicker().pickImage(source: source, maxWidth: 1800, imageQuality: 75);
+      if (x == null) return;
+      final bytes = await x.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) {
+        setState(() => _aldaa = 'Зургийн хэмжээ 5MB-аас хэтэрсэн байна.');
+        return;
+      }
+      setState(() {
+        _zuragBytes = bytes;
+        _zuragNer = x.name;
+        _aldaa = null;
+      });
+    } catch (e) {
+      setState(() => _aldaa = 'Зураг сонгож чадсангүй.');
+    }
+  }
 
   @override
   void initState() {
@@ -205,6 +230,10 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
       setState(() => _aldaa = 'Тайлбараа бичнэ үү.');
       return;
     }
+    if (_turul.key == 'uvchiin' && _zuragBytes == null) {
+      setState(() => _aldaa = 'Өвчний бичгийн зураг заавал хавсаргана уу.');
+      return;
+    }
     setState(() {
       _ilgeej = true;
       _aldaa = null;
@@ -239,6 +268,9 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
           amraltiinMunguSar: _turul.key == 'eelj'
               ? '${_munguSar.year}-${_munguSar.month.toString().padLeft(2, '0')}'
               : null,
+          khavsralt: _turul.key == 'uvchiin' && _zuragBytes != null
+              ? (ner: _zuragNer ?? 'uvchnii_bichig.jpg', bytes: _zuragBytes!)
+              : null,
         );
       }
       if (mounted) Navigator.of(context).pop(true);
@@ -247,6 +279,72 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
     } finally {
       if (mounted) setState(() => _ilgeej = false);
     }
+  }
+
+  /// Өвчний бичгийн зураг (заавал): камер / зургийн сан, урьдчилан харах
+  Widget _zuragKhesek(AppColorScheme c) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text('Өвчний бичиг', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.primary)),
+          const Text(' *', style: TextStyle(color: Color(0xFFDC2626))),
+        ]),
+        const SizedBox(height: 8),
+        if (_zuragBytes != null)
+          Stack(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.memory(_zuragBytes!, height: 180, width: double.infinity, fit: BoxFit.cover),
+            ),
+            Positioned(
+              right: 8,
+              top: 8,
+              child: Material(
+                color: Colors.black54,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                  onPressed: () => setState(() {
+                    _zuragBytes = null;
+                    _zuragNer = null;
+                  }),
+                ),
+              ),
+            ),
+          ])
+        else
+          Row(children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _zuragSongokh(ImageSource.camera),
+                icon: const Icon(Icons.photo_camera_rounded, size: 18),
+                label: const Text('Зураг авах'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _brand,
+                  side: BorderSide(color: _brand.withValues(alpha: 0.5)),
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(0, 46),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _zuragSongokh(ImageSource.gallery),
+                icon: const Icon(Icons.photo_library_rounded, size: 18),
+                label: const Text('Зургийн сан'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _brand,
+                  side: BorderSide(color: _brand.withValues(alpha: 0.5)),
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(0, 46),
+                ),
+              ),
+            ),
+          ]),
+      ]),
+    );
   }
 
   @override
@@ -410,6 +508,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
                 ]),
               ),
             ],
+            if (_turul.key == 'uvchiin') _zuragKhesek(c),
             if (_aldaa != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

@@ -239,12 +239,66 @@ const irtsTuluvuud = <String, IrtsTuluv>{
   'tasalsan': IrtsTuluv('Тасалсан', Color(0xFFF43F5E)),
 };
 
-/// Хадгалагдсан төлөв (backend тооцсон); хоосон бол зөвхөн ирсэн эсэх
-String? bichlegiinTuluv(Map? irts) {
+int _niitKhotsorson(Map m) =>
+    ((m['khotsorsonMinut'] as num?) ?? 0).round() +
+    ((m['khotsorsonMinutTsainiiTsag'] as num?) ?? 0).round() +
+    ((m['khotsorsonMinutGarakh'] as num?) ?? 0).round();
+
+/// Хоцролтын шалтгаан (нэр, минут) — зөвхөн 0-ээс их хэсгүүд.
+/// khotsorsonMinutGarakh нь 23:55-ын cron "Гарах" дараагүйд тавьдаг.
+List<(String, int)> khotsroltiinShaltgaan(Map? m) {
+  if (m == null) return const [];
+  int v(String k) => ((m[k] as num?) ?? 0).round();
+  return [
+    ('Өглөө', v('khotsorsonMinut')),
+    ('Цайнаас', v('khotsorsonMinutTsainiiTsag')),
+    ('Гарах дараагүй', v('khotsorsonMinutGarakh')),
+  ].where((x) => x.$2 > 0).toList();
+}
+
+String khotsroltiinShaltgaanTekst(Map? m) =>
+    khotsroltiinShaltgaan(m).map((x) => '${x.$1} ${x.$2} мин').join(' · ');
+
+/// Хадгалсан төлөв: tuluv талбар, эсвэл дутуу бол чөлөө/тасалсан/хоцролтоос
+/// (irtsWeb utils/irtsPeriods.js khadgalsanTuluv-тай ижил дүрэм).
+String? _khadgalsanTuluv(Map m) {
+  final t = m['tuluv']?.toString();
+  if (t != null && t.isNotEmpty && t != 'tsag_tuhaidaa' && irtsTuluvuud.containsKey(t)) return t;
+  final hots = _niitKhotsorson(m);
+  final chuluutei = asArray(m['chuluuniiTurul']).isNotEmpty;
+  final tasalsantai = asArray(m['tasalsanTurul']).isNotEmpty;
+  if (chuluutei || tasalsantai) {
+    return hots > 0 ? 'hagas' : (chuluutei ? 'chuluu' : 'tasalsan');
+  }
+  if (m['irsenTsag'] == null) return null;
+  return hots > 0 ? 'khotsorson' : 'kheviin';
+}
+
+/// Төлөв (вебийн effectiveTuluv-тай ижил). Өнөөдрийн "чөлөө/хагас" өдрийг
+/// одоогийн цагаар харуулна: чөлөөнд байгаа үед "Чөлөөтэй", бусад үед ирсэн
+/// цагаар нь (хэвийн/хоцорсон) — ажлаа хийж байхад "Хагас" гэж харагдахгүй.
+String? bichlegiinTuluv(Map? irts, {DateTime? odoo}) {
   if (irts == null) return null;
-  final t = irts['tuluv']?.toString();
-  if (t != null && irtsTuluvuud.containsKey(t)) return t;
-  return irts['irsenTsag'] != null ? 'kheviin' : null;
+  final tuluv = _khadgalsanTuluv(irts);
+  if (tuluv != 'chuluu' && tuluv != 'hagas') return tuluv;
+  final now = odoo ?? DateTime.now();
+  final ognoo = ognooUnshikh(irts['ognoo']);
+  if (ognoo == null || ognoo.year != now.year || ognoo.month != now.month || ognoo.day != now.day) {
+    return tuluv;
+  }
+  if (asArray(irts['tasalsanTurul']).isNotEmpty) return tuluv;
+  final ueud = asArray(irts['chuluuniiTurul']);
+  if (ueud.isEmpty || ueud.any((u) => u['ekhlekhOgnoo'] == null || u['duusakhOgnoo'] == null)) return tuluv;
+  final chuluundBaigaa = (irts['yawsanTsag'] != null && chuluundGarsanChuluu(irts, null) != null) ||
+      ueud.any((u) {
+        if (u['orsonTsag'] != null) return false;
+        final ekh = ognooUnshikh(u['ekhlekhOgnoo'])!;
+        final tug = ognooUnshikh(u['duusakhOgnoo'])!;
+        return !ekh.isAfter(now) && now.isBefore(tug);
+      });
+  if (chuluundBaigaa) return 'chuluu';
+  if (irts['irsenTsag'] == null) return null;
+  return _niitKhotsorson(irts) > 0 ? 'khotsorson' : 'kheviin';
 }
 
 // ── Сарын нэгтгэл (Нүүр хуудас, Ирцийн тайланд) ──

@@ -340,40 +340,73 @@ class PushNotificationService {
       await _notifications.cancel(_tsaiEkhId);
       await _notifications.cancel(_tsaiTugId);
       if (!await isPermissionGranted()) return;
-      if (!_tzBelen) {
-        tzdata.initializeTimeZones();
-        _tzBelen = true;
-      }
-      Future<void> tovlo(int id, DateTime? tsag, String garchig, String text) async {
-        if (tsag == null || !tsag.isAfter(DateTime.now())) return;
-        await _notifications.zonedSchedule(
-          id,
-          garchig,
-          text,
-          tz.TZDateTime.from(tsag, tz.UTC),
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              'task_notifications',
-              'Task Notifications',
-              channelDescription: 'Notifications for task updates',
-              importance: Importance.high,
-              priority: Priority.high,
-              icon: '@drawable/ic_notification',
-              styleInformation: BigTextStyleInformation(text, contentTitle: garchig),
-            ),
-            iOS: const DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
-          ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          payload: '{type: irtsSanuulga}',
-        );
-      }
-
-      await tovlo(_tsaiEkhId, neekh, 'Цайны цаг боллоо', 'Цайны цаг боллоо, бүртгэлээ дарна уу.');
-      await tovlo(_tsaiTugId, khaakh, 'Цайны цаг дууслаа', 'Цайны цаг дууслаа, бүртгэлээ дарна уу.');
+      await _irtsSanuulgaTovlo(_tsaiEkhId, neekh, 'Цайны цаг боллоо', 'Цайны цаг боллоо, бүртгэлээ дарна уу.');
+      await _irtsSanuulgaTovlo(_tsaiTugId, khaakh, 'Цайны цаг дууслаа', 'Цайны цаг дууслаа, бүртгэлээ дарна уу.');
     } catch (e) {
       debugPrint('[PushNotification] Цайны сануулга товлож чадсангүй: $e');
     }
+  }
+
+  // Чөлөөний сануулгад 910100..910139 (20 чөлөө × гарах/орох)
+  static const int _chuluuIdEkh = 910100;
+  static const int _chuluuIdToo = 40;
+
+  /// Батлагдсан чөлөөний гарах / орох цагт утсанд сануулга товлоно.
+  /// [garakh] — "Чөлөөний цаг боллоо, Гарах дарна уу", [orokh] — "Чөлөө дууслаа,
+  /// Орох дарна уу". Өмнөх бүх чөлөөний товлолыг цуцалж дахин товлоно.
+  static Future<void> chuluuniiSanuulgaTovlokh({
+    required List<DateTime> garakh,
+    required List<DateTime> orokh,
+  }) async {
+    try {
+      if (!_initialized) await initialize();
+      for (var i = 0; i < _chuluuIdToo; i++) {
+        await _notifications.cancel(_chuluuIdEkh + i);
+      }
+      if (!await isPermissionGranted()) return;
+      final now = DateTime.now();
+      final g = garakh.where((t) => t.isAfter(now)).toSet().toList()..sort();
+      final o = orokh.where((t) => t.isAfter(now)).toSet().toList()..sort();
+      for (var i = 0; i < g.length && i < _chuluuIdToo ~/ 2; i++) {
+        await _irtsSanuulgaTovlo(_chuluuIdEkh + i * 2, g[i], 'Чөлөөний цаг боллоо',
+            'Чөлөөнд гарах цаг боллоо, "Гарах" бүртгэлээ дарна уу.');
+      }
+      for (var i = 0; i < o.length && i < _chuluuIdToo ~/ 2; i++) {
+        await _irtsSanuulgaTovlo(_chuluuIdEkh + i * 2 + 1, o[i], 'Чөлөө дууслаа',
+            'Чөлөөний цаг дууслаа, буцаж ирээд "Орох" бүртгэлээ дарна уу.');
+      }
+    } catch (e) {
+      debugPrint('[PushNotification] Чөлөөний сануулга товлож чадсангүй: $e');
+    }
+  }
+
+  static Future<void> _irtsSanuulgaTovlo(int id, DateTime? tsag, String garchig, String text) async {
+    if (tsag == null || !tsag.isAfter(DateTime.now())) return;
+    if (!_tzBelen) {
+      tzdata.initializeTimeZones();
+      _tzBelen = true;
+    }
+    await _notifications.zonedSchedule(
+      id,
+      garchig,
+      text,
+      tz.TZDateTime.from(tsag, tz.UTC),
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'task_notifications',
+          'Task Notifications',
+          channelDescription: 'Notifications for task updates',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@drawable/ic_notification',
+          styleInformation: BigTextStyleInformation(text, contentTitle: garchig),
+        ),
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      payload: '{type: irtsSanuulga}',
+    );
   }
 
   static Future<void> cancel(int notificationId) async {

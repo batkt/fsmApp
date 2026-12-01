@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
@@ -249,6 +250,56 @@ class IrtsService {
 
   // ── Удирдлага (Admin) ──
 
+  /// irts-ийн Admin эсэх. Admin ирц бүртгэхгүй — зөвхөн хүсэлт шийдвэрлэнэ.
+  static bool get adminEsekh => ajiltan?.role == 'Admin';
+
+  /// Хүсэлтийн төрөл → ажилтны tokhirgoo дахь батлах эрхийн талбар
+  /// (irtsBack middleware/guards.js BATLAKH_ERKH_TALBAR-тай ижил).
+  static const batlakhErkhiinTalbar = {
+    'chuluu': 'chuluuBatlakhErkh',
+    'amralt': 'amraltBatlakhErkh',
+    'iluuTsag': 'iluuTsagBatlakhErkh',
+  };
+
+  /// Батлах эрхтэй хүсэлтийн төрлүүд ('chuluu','amralt','iluuTsag').
+  /// Admin бүгдийг; бусад нь "Эрхийн тохиргоо"-ны tokhirgoo-оос (серверээс шууд
+  /// уншина — нэвтэрснээс хойш өгсөн эрх ч ажиллана). Алдаа гарвал хоосон.
+  static Future<Set<String>> batlakhErkhuud() async {
+    if (adminEsekh) return batlakhErkhiinTalbar.keys.toSet();
+    final id = ajiltan?.id;
+    if (id == null || id.isEmpty) return {};
+    try {
+      final data = await _get('/ajiltan', {
+        'query': {'_id': id},
+        'khuudasniiDugaar': '1',
+        'khuudasniiKhemjee': '1',
+      });
+      final list = (data is Map ? data['jagsaalt'] as List? : null) ?? [];
+      if (list.isEmpty || list.first is! Map) return {};
+      final a = list.first as Map;
+      if (a['erkh'] == 'Admin') return batlakhErkhiinTalbar.keys.toSet();
+      final t = a['tokhirgoo'] as Map? ?? const {};
+      return {
+        for (final e in batlakhErkhiinTalbar.entries)
+          if (t[e.value] == true) e.key,
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Амралтын хуваарь: зөвшөөрөгдсөн амралтууд (тухайн он) + бүх амралтын хүсэлт
+  /// (хүлээгдэж буй болон амралтын мөнгөний мэдээлэлд).
+  static Future<(List<Map<String, dynamic>>, List<Map<String, dynamic>>)> amraltiinKhuvaari(int jil) async {
+    final res = await Future.wait([
+      _post('/amraltJagsaalt', {'jil': jil}),
+      _post('/amraltHuseltJagsaalt', {}),
+    ]);
+    List<Map<String, dynamic>> l(dynamic v) =>
+        (v as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    return (l(res[0]), l(res[1]));
+  }
+
   /// Барилгын ажилтнууд (Admin-аас бусад)
   static Future<List<Map<String, dynamic>>> ajiltnuud() async {
     final data = await _get('/ajiltan', {
@@ -301,6 +352,24 @@ class IrtsService {
     jagsaalt.sort((a, b) =>
         (b['createdAt'] ?? '').toString().compareTo((a['createdAt'] ?? '').toString()));
     return jagsaalt;
+  }
+
+  /// Амралтын хүсэлтийн хавсралт (өвчний бичиг) — файлын байт ба MIME
+  static Future<(Uint8List, String)> amraltHuseltKhavsralt(String huseltId) async {
+    final res = await http
+        .post(Uri.parse('$baseUrl/amraltHuseltKhavsraltAvya'),
+            headers: _headers,
+            body: json.encode({'baiguullagiinId': baiguullagiinId, 'huseltId': huseltId}))
+        .timeout(_timeout);
+    if (res.statusCode != 200) {
+      String msg = 'Хавсралт татаж чадсангүй.';
+      try {
+        final j = json.decode(res.body);
+        if (j is Map && j['message'] != null) msg = j['message'].toString();
+      } catch (_) {}
+      throw IrtsAldaa(msg);
+    }
+    return (res.bodyBytes, res.headers['content-type'] ?? '');
   }
 
   /// Хүсэлт шийдвэрлэх: tuluv = zuvshurulusen | tatgalzsan (татгалзвал шалтгаан заавал)
@@ -444,8 +513,11 @@ class IrtsService {
     required String tailbar,
     /// Ээлжийн амралтын мөнгө авах сар (YYYY-MM) — null бол авахгүй
     String? amraltiinMunguSar,
+    /// Өвчтэй амралтад заавал: өвчний бичгийн зураг (файлын нэр, байтууд)
+    ({String ner, List<int> bytes})? khavsralt,
   }) async {
     await _post('/amraltHuseltIlgeekh', {
+      if (khavsralt != null) 'khavsralt': {'ner': khavsralt.ner, 'data': base64Encode(khavsralt.bytes)},
       'ekhlekhOgnoo': _udur(ekhlekhOgnoo),
       'duusakhOgnoo': _udur(duusakhOgnoo),
       'turul': turul,
