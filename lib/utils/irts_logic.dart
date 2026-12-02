@@ -4,7 +4,7 @@
 
 import 'package:flutter/material.dart';
 
-enum IrtsUildel { orokh, chuluunaasOrokh, tsainiiGarakh, tsainiiOrokh, garakh, garakhChuluu, garakhHulee, khuleekh, duussan, amralt }
+enum IrtsUildel { orokh, chuluunaasOrokh, tsainiiGarakh, tsainiiOrokh, garakh, garakhChuluu, garakhHulee, orokhIluu, garakhIluu, khuleekh, duussan, amralt }
 
 extension IrtsUildelNer on IrtsUildel {
   /// Товч дээрх үйлдэл (хийх гэж буй зүйл)
@@ -16,6 +16,8 @@ extension IrtsUildelNer on IrtsUildel {
         IrtsUildel.garakh => 'Гарах',
         IrtsUildel.garakhChuluu => 'Гарах (ч)',
         IrtsUildel.garakhHulee => 'Гарах',
+        IrtsUildel.orokhIluu => 'Орох (ИЦ)',
+        IrtsUildel.garakhIluu => 'Гарах (ИЦ)',
         IrtsUildel.khuleekh => 'Хүлээнэ үү',
         IrtsUildel.duussan => 'Өнөөдрийн ажил дууссан',
         IrtsUildel.amralt => 'Өнөөдөр амралттай',
@@ -28,18 +30,41 @@ extension IrtsUildelNer on IrtsUildel {
         IrtsUildel.tsainiiGarakh => 'Цайнд гарлаа',
         IrtsUildel.tsainiiOrokh => 'Цайнаас орлоо',
         IrtsUildel.garakhChuluu => 'Чөлөөнд гарлаа',
+        IrtsUildel.orokhIluu => 'Илүү цагт орлоо',
+        IrtsUildel.garakhIluu => 'Илүү цаг дууслаа',
         _ => 'Гарлаа',
       };
 
   /// Backend-д илгээх turul
   String? get turul => switch (this) {
-        IrtsUildel.orokh => 'orokh',
+        IrtsUildel.orokh || IrtsUildel.orokhIluu => 'orokh',
         IrtsUildel.chuluunaasOrokh => 'chuluunaasOrokh',
         IrtsUildel.tsainiiGarakh => 'tsainiiGarakh',
         IrtsUildel.tsainiiOrokh => 'tsainiiOrokh',
-        IrtsUildel.garakh || IrtsUildel.garakhChuluu => 'garakh',
+        IrtsUildel.garakh || IrtsUildel.garakhChuluu || IrtsUildel.garakhIluu => 'garakh',
         _ => null,
       };
+}
+
+/// Өнөөдрийн зөвшөөрөгдсөн илүү цагийн хүсэлт — miniiKhuseltuud()-ийн жагсаалтаас
+Map? unuudriinIluuTsag(List<Map> khuseltuud, [DateTime? odoo]) {
+  final n = odoo ?? DateTime.now();
+  for (final h in khuseltuud) {
+    if (h['turulKhuselt'] != 'iluuTsag' || h['tuluv'] != 'zuvshurulusen') continue;
+    final d = ognooUnshikh(h['ognoo']);
+    if (d != null && d.year == n.year && d.month == n.month && d.day == n.day) return h;
+  }
+  return null;
+}
+
+/// Ажлаа дуусгаж "Гарах" дарсны дараа өнөөдөр зөвшөөрөгдсөн илүү цагтай бол:
+/// илүү цагт ороогүй → "Орох (ИЦ)", орсон → "Гарах (ИЦ)", гарсан → дууссан.
+/// Backend зөвхөн хүсэлт, ирцийн iluuTsagBurtgel-д цаг, байршил тэмдэглэнэ.
+IrtsUildel iluuTsagtaiUildel(IrtsUildel uildel, List<Map> khuseltuud, [DateTime? odoo]) {
+  if (uildel != IrtsUildel.duussan) return uildel;
+  final h = unuudriinIluuTsag(khuseltuud, odoo);
+  if (h == null || h['garsanTsag'] != null) return uildel;
+  return h['orsonTsag'] == null ? IrtsUildel.orokhIluu : IrtsUildel.garakhIluu;
 }
 
 DateTime? ognooUnshikh(dynamic v) =>

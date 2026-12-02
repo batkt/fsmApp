@@ -519,6 +519,76 @@ Future<void> _khavsraltKharuulya(BuildContext context, String huseltId) {
   );
 }
 
+/// Илүү цагийн хүсэлтийн бодит цаг: "Орсон 17:58 · Гарсан 20:15 +15 мин".
+/// Гарсан цагийг хүссэн дуусах цагтай харьцуулна (irtsBack iluuTsagIrtsTemdeglekh).
+class _IluuTsagBodit extends StatelessWidget {
+  const _IluuTsagBodit({required this.h});
+  final Map h;
+
+  static String _hm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  static String _minut(int m) {
+    final t = m ~/ 60, mm = m % 60;
+    return t > 0 ? (mm > 0 ? '$t ц $mm мин' : '$t цаг') : '$mm мин';
+  }
+
+  static bool _bairshiltai(dynamic b) => b is Map && b['latitude'] != null && b['longitude'] != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final orson = ognooUnshikh(h['orsonTsag']);
+    final garsan = ognooUnshikh(h['garsanTsag']);
+    final udur = ognooUnshikh(h['ognoo']);
+    int? zuruu;
+    final tugsgul = tsagiigOgnoo(h['duusakhTsag']?.toString(), udur);
+    if (garsan != null && tugsgul != null) zuruu = garsan.difference(tugsgul).inMinutes;
+    final zuruuUngu = zuruu == null || zuruu == 0
+        ? c.mutedForeground
+        : zuruu > 0
+            ? const Color(0xFFE67E00)
+            : const Color(0xFFDC2626);
+
+    Widget mur(IconData icon, String ner, String utga, {String? nemelt, Color? nemeltUngu, bool bairshil = false}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(children: [
+            Icon(icon, size: 15, color: c.mutedForeground),
+            const SizedBox(width: 6),
+            SizedBox(width: 132, child: Text(ner, style: TextStyle(fontSize: 13, color: c.mutedForeground))),
+            Text(utga, style: TextStyle(fontSize: 13.5, color: c.primary, fontFeatures: _tabular)),
+            if (nemelt != null) ...[
+              const SizedBox(width: 6),
+              Text(nemelt, style: TextStyle(fontSize: 12.5, color: nemeltUngu ?? c.mutedForeground, fontFeatures: _tabular)),
+            ],
+            if (bairshil) ...[
+              const SizedBox(width: 4),
+              Icon(Icons.location_on_rounded, size: 14, color: _brand.withValues(alpha: 0.8)),
+            ],
+          ]),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(color: _brand.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (orson != null)
+          mur(Icons.login_rounded, 'ИЦ орсон', _hm(orson), bairshil: _bairshiltai(h['orsonBairshil'])),
+        if (garsan != null)
+          mur(
+            Icons.logout_rounded,
+            'ИЦ гарсан',
+            _hm(garsan),
+            nemelt: zuruu == null || zuruu == 0 ? 'цагтаа' : '${zuruu > 0 ? '+' : '−'}${_minut(zuruu.abs())}',
+            nemeltUngu: zuruuUngu,
+            bairshil: _bairshiltai(h['garsanBairshil']),
+          )
+        else
+          mur(Icons.logout_rounded, 'ИЦ гарсан', 'Гараагүй'),
+      ]),
+    );
+  }
+}
+
 class KhuseltKart extends StatelessWidget {
   const KhuseltKart({required this.h, this.onZuvshuurukh, this.onTatgalzakh});
   final Map h;
@@ -584,6 +654,12 @@ class KhuseltKart extends StatelessWidget {
         if ((h['tailbar'] ?? '').toString().isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(h['tailbar'].toString(), style: TextStyle(fontSize: 14, color: c.primary)),
+        ],
+        // Илүү цаг: ажилтны дарсан бодит Орох/Гарах цаг (Гарах = илүү цаг дууссан)
+        if (h['turulKhuselt'] == 'iluuTsag' &&
+            (zuvshuursun || h['orsonTsag'] != null || h['garsanTsag'] != null)) ...[
+          const SizedBox(height: 8),
+          _IluuTsagBodit(h: h),
         ],
         // Өвчтэй амралтын өвчний бичиг (батлахаас өмнө харах)
         if (h['turulKhuselt'] == 'amralt' && (h['khavsralt'] as Map?)?['fileNer'] != null) ...[

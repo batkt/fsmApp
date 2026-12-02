@@ -2,11 +2,14 @@ import '../models/task_model.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
 import 'project_service.dart';
+import 'irts_service.dart';
 
 /// Minimal service for /tasks endpoints.
 class TaskService {
   /// Fetch tasks for a specific project.
   static Future<List<ApiTask>> byProject(String projectId) async {
+    // Цаггүй даалгаврын анхдагч цаг — салбарын ажлын цаг (CleaningTask.fromApi)
+    await IrtsService.barilgaBelduulye();
     final user = AuthService.currentUser;
     final res = await ApiService.get('/tasks', query: {
       'projectId': projectId,
@@ -33,6 +36,7 @@ class TaskService {
   /// Tasks where the user is hariutsagch or in ajiltnuud — across ALL projects,
   /// even ones where the user isn't a project member (backend `ajiltanId` filter).
   static Future<List<ApiTask>> assignedTasks() async {
+    await IrtsService.barilgaBelduulye();
     final user = AuthService.currentUser;
     if (user == null) return [];
     final res = await ApiService.get('/tasks', query: {'ajiltanId': user.id});

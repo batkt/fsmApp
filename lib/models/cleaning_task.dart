@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/timezone_service.dart';
 import 'task_model.dart';
+import '../services/irts_service.dart';
+import '../utils/irts_logic.dart';
 
 enum TaskStatus { pending, inProgress, completed, overdue }
 
@@ -14,6 +16,24 @@ class SubTask {
 }
 
 class CleaningTask {
+  static TimeOfDay? _tsagParse(dynamic v) {
+    final p = v?.toString().split(':');
+    if (p == null || p.length < 2) return null;
+    final h = int.tryParse(p[0]), m = int.tryParse(p[1]);
+    return h == null || m == null ? null : TimeOfDay(hour: h, minute: m);
+  }
+
+  /// Тухайн өдрийн салбарын ажил эхлэх/тарах цаг (barilga.ajillakhUdruud)
+  static ({TimeOfDay ekh, TimeOfDay tug}) _ajilTsag(DateTime udur) {
+    final b = IrtsService.barilgaCache;
+    final bloknuud = asArray(b?['ajillakhUdruud']);
+    final kh = odriinKhuvaari(b, udur) ?? (bloknuud.isNotEmpty ? bloknuud.first : null);
+    return (
+      ekh: _tsagParse(kh?['neekhTsag']) ?? const TimeOfDay(hour: 9, minute: 0),
+      tug: _tsagParse(kh?['khaakhTsag']) ?? const TimeOfDay(hour: 18, minute: 0),
+    );
+  }
+
   CleaningTask({
     required this.id,
     required this.title,
@@ -111,16 +131,17 @@ class CleaningTask {
         ? TimezoneService.toMongoliaTime(utcEnd.toUtc())
         : null;
 
-    final startTime = t.isDay 
-        ? const TimeOfDay(hour: 0, minute: 0)
-        : (start != null
-            ? TimeOfDay(hour: start.hour, minute: start.minute)
-            : const TimeOfDay(hour: 9, minute: 0));
-    final endTime = t.isDay 
-        ? const TimeOfDay(hour: 23, minute: 59)
-        : (end != null
-            ? TimeOfDay(hour: end.hour, minute: end.minute)
-            : const TimeOfDay(hour: 18, minute: 0));
+    // Бүтэн өдрийн / цаггүй даалгавар — салбарын тохиргооны ажлын цаг
+    // (тохиргоо татагдаагүй бол 09:00–18:00)
+    final ajil = _ajilTsag(t.ekhlekhOgnoo != null
+        ? TimezoneService.toMongoliaTime(t.ekhlekhOgnoo!.toUtc())
+        : TimezoneService.nowMongolia());
+    final startTime = t.isDay
+        ? ajil.ekh
+        : (start != null ? TimeOfDay(hour: start.hour, minute: start.minute) : ajil.ekh);
+    final endTime = t.isDay
+        ? ajil.tug
+        : (end != null ? TimeOfDay(hour: end.hour, minute: end.minute) : ajil.tug);
 
     // Subtasks
     final subs = t.subTasks

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/irts_service.dart';
+import '../utils/irts_logic.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_tolgoi.dart';
 
@@ -123,6 +124,41 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
     return n.hour >= 23 ? const TimeOfDay(hour: 23, minute: 59) : TimeOfDay(hour: n.hour + 1, minute: n.minute);
   }();
 
+  /// Барилгын тохиргоо (ajillakhUdruud — ажил эхлэх/тарах цаг)
+  Map? _barilga;
+  /// Ажилтан цагаа гараар сольсон бол тохиргооны цагаар дарж бичихгүй
+  bool _tsagGaraar = false;
+
+  TimeOfDay? _tsagParse(dynamic v) {
+    final p = v?.toString().split(':');
+    if (p == null || p.length < 2) return null;
+    final h = int.tryParse(p[0]), m = int.tryParse(p[1]);
+    return h == null || m == null ? null : TimeOfDay(hour: h, minute: m);
+  }
+
+  /// Тухайн өдрийн ажил эхлэх/тарах цаг (гараг тохироогүй бол эхний блок)
+  ({TimeOfDay ekh, TimeOfDay tug})? _ajilTsag(DateTime udur) {
+    final kh = odriinKhuvaari(_barilga, udur) ??
+        (asArray(_barilga?['ajillakhUdruud']).isNotEmpty ? asArray(_barilga?['ajillakhUdruud']).first : null);
+    final ekh = _tsagParse(kh?['neekhTsag']), tug = _tsagParse(kh?['khaakhTsag']);
+    return ekh == null || tug == null ? null : (ekh: ekh, tug: tug);
+  }
+
+  /// Төрөлд тохирох анхдагч цаг: нөхөн чөлөө — ажлын цаг, илүү цаг — тарахаас 2 цаг
+  void _tokhirgooniiTsag(String turul) {
+    if (_tsagGaraar) return;
+    final a = _ajilTsag(_ekh);
+    if (turul == 'nukhunChuluu' && a != null) {
+      _tsagEkh = a.ekh;
+      _tsagTug = a.tug;
+    } else if (turul == 'iluuTsag') {
+      final ekh = a?.tug ?? const TimeOfDay(hour: 18, minute: 0);
+      final tug = ekh.hour * 60 + ekh.minute + 120;
+      _tsagEkh = ekh;
+      _tsagTug = tug >= 24 * 60 ? const TimeOfDay(hour: 23, minute: 59) : TimeOfDay(hour: tug ~/ 60, minute: tug % 60);
+    }
+  }
+
   void _nuukh() => FocusManager.instance.primaryFocus?.unfocus();
   final _tailbar = TextEditingController();
   bool _ilgeej = false;
@@ -169,7 +205,11 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
     }).catchError((_) {});
     IrtsService.barilgaAvya().then((b) {
       if (!mounted) return;
-      setState(() => _munguOlgokh = (b?['tokhirgoo'] as Map?)?['amraltiinMunguOlgokh']?.toString());
+      setState(() {
+        _barilga = b;
+        _munguOlgokh = (b?['tokhirgoo'] as Map?)?['amraltiinMunguOlgokh']?.toString();
+        _tokhirgooniiTsag(_turul.key);
+      });
     }).catchError((_) {});
   }
   String? _aldaa;
@@ -204,6 +244,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
       if (ekhlel) {
         _ekh = d;
         if (_tug.isBefore(d)) _tug = d;
+        _tokhirgooniiTsag(_turul.key);
       } else {
         _tug = d.isBefore(_ekh) ? _ekh : d;
       }
@@ -217,7 +258,12 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
       initialTime: ekhlel ? _tsagEkh : _tsagTug,
       builder: (ctx, child) => MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: child!),
     );
-    if (t != null) setState(() => ekhlel ? _tsagEkh = t : _tsagTug = t);
+    if (t != null) {
+      setState(() {
+        _tsagGaraar = true;
+        ekhlel ? _tsagEkh = t : _tsagTug = t;
+      });
+    }
   }
 
   Future<void> _ilgeeye() async {
@@ -374,11 +420,9 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
                     odoo: _turul, eeljKhaalttai: _eeljKhaalttai, nukhunErkhtei: _nukhunErkhtei);
                 if (t != null) {
                   setState(() {
-                    // Илүү цаг ихэвчлэн ажлын дараа — анхны цагийг 18:00–20:00
-                    if (t.key == 'iluuTsag' && _turul.key != 'iluuTsag') {
-                      _tsagEkh = const TimeOfDay(hour: 18, minute: 0);
-                      _tsagTug = const TimeOfDay(hour: 20, minute: 0);
-                    }
+                    // Нөхөн чөлөө — тохиргооны ажлын цаг; илүү цаг — ажил
+                    // тарсны дараах 2 цаг (тохиргоогүй бол 18:00–20:00)
+                    if (t.key != _turul.key) _tokhirgooniiTsag(t.key);
                     _turul = t;
                     // Илүү цагаас чөлөө/амралт руу шилжихэд өнгөрсөн огноо үлдэхгүй
                     if (t.key != 'iluuTsag' && t.key != 'nukhunChuluu') {

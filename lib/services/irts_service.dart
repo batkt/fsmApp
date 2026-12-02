@@ -91,6 +91,17 @@ class IrtsService {
   // ── Өгөгдөл ──
 
   /// Барилгын ирцийн хуваарь, тохиргоо
+  /// Сүүлд татсан барилга — даалгаврын анхдагч ажлын цагт (CleaningTask) ашиглана
+  static Map<String, dynamic>? barilgaCache;
+
+  /// Кэш хоосон бол барилгыг нэг удаа татна (алдаа гарвал чимээгүй)
+  static Future<void> barilgaBelduulye() async {
+    if (barilgaCache != null) return;
+    try {
+      await barilgaAvya();
+    } catch (_) {}
+  }
+
   static Future<Map<String, dynamic>?> barilgaAvya() async {
     final id = baiguullagiinId;
     if (id == null) return null;
@@ -101,7 +112,7 @@ class IrtsService {
     }
     for (final b in barilguud) {
       if (b is Map && b['_id']?.toString() == barilgiinId) {
-        return Map<String, dynamic>.from(b);
+        return barilgaCache = Map<String, dynamic>.from(b);
       }
     }
     return null;
