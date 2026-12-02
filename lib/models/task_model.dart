@@ -220,6 +220,13 @@ class ApiTask {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? duussanOgnoo;
+  /// Admin-ий өгсөн оноо (0–10), тайлбар; автоматаар тавьсан эсэх
+  final double? onooson;
+  final String? onoosonTailbar;
+  final bool onoosonAutoEsekh;
+  /// Төлөвлөгөөний оноо: хугацаандаа / хэтэрвэл
+  final double? onTimeScore;
+  final double? overdueScore;
 
   ApiTask({
     required this.id,
@@ -254,6 +261,11 @@ class ApiTask {
     this.createdAt,
     this.updatedAt,
     this.duussanOgnoo,
+    this.onooson,
+    this.onoosonTailbar,
+    this.onoosonAutoEsekh = false,
+    this.onTimeScore,
+    this.overdueScore,
   });
 
   factory ApiTask.fromJson(Map<String, dynamic> j) {
@@ -322,7 +334,31 @@ class ApiTask {
       createdAt: _tryParse(j['createdAt']),
       updatedAt: _tryParse(j['updatedAt']),
       duussanOgnoo: _tryParse(j['duussanOgnoo']),
+      onooson: _tooAvya(j['onooson']),
+      onoosonTailbar: j['onoosonTailbar']?.toString(),
+      onoosonAutoEsekh: j['onoosonAutoEsekh'] == true,
+      onTimeScore: _tooAvya(j['onTimeScore']),
+      overdueScore: _tooAvya(j['overdueScore']),
     );
+  }
+
+  static double? _tooAvya(dynamic v) =>
+      v is num ? v.toDouble() : (v == null ? null : double.tryParse(v.toString()));
+
+  /// Дуусах ёстой хугацаа (вэбийн OnooOgokhTsonkh khugatsaa()-тай ижил)
+  DateTime? get duusakhKhugatsaa {
+    if (duusakhTsag != null && !isLoop && !isDay) return duusakhTsag;
+    if (duusakhOgnoo != null && (isLoop || isDay)) {
+      final d = duusakhOgnoo!.toLocal();
+      return DateTime(d.year, d.month, d.day, 23, 59, 59);
+    }
+    return duusakhTsag ?? khugatsaaDuusakhOgnoo;
+  }
+
+  /// Хугацаа хэтэрч дууссан эсэх
+  bool get khetersenDuussan {
+    final kh = duusakhKhugatsaa;
+    return duussanOgnoo != null && kh != null && duussanOgnoo!.isAfter(kh);
   }
 
   static DateTime? _tryParse(dynamic v) {

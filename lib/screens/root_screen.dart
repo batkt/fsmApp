@@ -11,7 +11,9 @@ import '../services/fcm_service.dart';
 import '../models/project_model.dart';
 import '../theme/app_theme.dart';
 import 'chat_screen.dart';
+import 'admin_ajil_screen.dart';
 import 'dashboard_screen.dart';
+import '../services/task_service.dart';
 import 'history_screen.dart';
 import 'irts_screen.dart';
 import 'nuur_screen.dart';
@@ -401,7 +403,11 @@ class _HomeShellState extends State<_HomeShell> {
       FsmModul(
         Icons.checklist_rounded,
         'Даалгавар',
-        CleanerDashboardScreen(onLogout: widget.onLogout, irtsKharagdakh: irtsKharagdakh),
+        // Admin: календарь/шүүлтүүргүй — ажил/төсөл нэмэх, оноосон ажлын
+        // төлөв харах, дууссан ажилд оноо өгөх
+        TaskService.adminEsekh
+            ? const AdminAjilScreen()
+            : CleanerDashboardScreen(onLogout: widget.onLogout, irtsKharagdakh: irtsKharagdakh),
         systemuud: fsmSystemuud,
       ),
       if (irtsKharagdakh) irtsModul,

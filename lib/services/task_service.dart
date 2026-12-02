@@ -101,6 +101,14 @@ class TaskService {
     return res.success ? null : (res.message ?? 'Ажил хадгалахад алдаа гарлаа');
   }
 
+  /// Admin дууссан даалгаварт оноо өгөх (вэбийн OnooOgokhTsonkh-тэй ижил
+  /// endpoint). Алдааны мессеж эсвэл null.
+  static Future<String?> onooOgokh(String id, int onooson, String tailbar) async {
+    final res = await ApiService.post('/tasks/$id/onoo',
+        body: {'onooson': onooson, 'onoosonTailbar': tailbar});
+    return res.success ? null : (res.message ?? 'Оноо хадгалахад алдаа гарлаа');
+  }
+
   /// Update a task (e.g. change status).
   static Future<bool> update(String id, Map<String, dynamic> fields) async {
     final res = await ApiService.put('/tasks/$id', body: fields);
