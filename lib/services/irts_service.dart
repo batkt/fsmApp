@@ -94,6 +94,21 @@ class IrtsService {
   /// Сүүлд татсан барилга — даалгаврын анхдагч ажлын цагт (CleaningTask) ашиглана
   static Map<String, dynamic>? barilgaCache;
 
+  /// ajiltniiId → нэр (даалгаврын картад хэнд оноосныг харуулна)
+  static final Map<String, String> ajiltniiNerCache = {};
+
+  static Future<void> ajiltniiNeruudBelduulye({bool dakhin = false}) async {
+    if (ajiltniiNerCache.isNotEmpty && !dakhin) return;
+    try {
+      final list = await bukhAjiltnuud();
+      for (final a in list) {
+        final id = (a['_id'] ?? '').toString();
+        final ner = (a['ner'] ?? a['nevtrekhNer'] ?? '').toString();
+        if (id.isNotEmpty && ner.isNotEmpty) ajiltniiNerCache[id] = ner;
+      }
+    } catch (_) {}
+  }
+
   /// Кэш хоосон бол барилгыг нэг удаа татна (алдаа гарвал чимээгүй)
   static Future<void> barilgaBelduulye() async {
     if (barilgaCache != null) return;

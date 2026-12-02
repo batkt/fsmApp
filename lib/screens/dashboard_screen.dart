@@ -20,6 +20,7 @@ import '../services/auth_service.dart';
 import '../services/project_service.dart';
 import '../services/task_service.dart';
 import '../services/subtask_service.dart';
+import '../services/irts_service.dart';
 import '../services/widget_service.dart';
 import '../services/image_service.dart';
 import '../services/api_service.dart';
@@ -1840,6 +1841,8 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
     final apiTasks = projectId == 'all'
         ? await TaskService.myTasks()
         : await TaskService.byProject(projectId);
+    // Admin: картан дээр хэнд оноосныг нэрээр харуулна
+    if (TaskService.adminEsekh) await IrtsService.ajiltniiNeruudBelduulye();
     if (!mounted) return;
 
     // Fetch subtasks for each task if not already included

@@ -36,6 +36,8 @@ class CleaningTask {
 
   CleaningTask({
     this.ajiltniiIduud = const [],
+    this.hariutsagchId = '',
+    this.ajiltnuud = const [],
     required this.id,
     required this.title,
     required this.location,
@@ -154,6 +156,8 @@ class CleaningTask {
 
     return CleaningTask(
       ajiltniiIduud: [if (t.hariutsagchId.isNotEmpty) t.hariutsagchId, ...t.ajiltnuud],
+      hariutsagchId: t.hariutsagchId,
+      ajiltnuud: t.ajiltnuud,
       id: t.id,
       title: t.ner,
       location: t.bairshil ?? '',
@@ -224,6 +228,8 @@ class CleaningTask {
   final String title;
   /// Хариуцагч + ажилтнуудын ID (Admin өөрт оноогоогүй ажлыг шууд дуусгах эсэх)
   final List<String> ajiltniiIduud;
+  final String hariutsagchId;
+  final List<String> ajiltnuud;
   final String location;
   final DateTime date;
   final TimeOfDay startTime;

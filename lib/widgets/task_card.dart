@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/cleaning_task.dart';
+import '../services/irts_service.dart';
+import '../services/task_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
 
@@ -128,6 +130,10 @@ class _TaskCardState extends State<TaskCard> {
                                 style: TextStyle(fontSize: context.rFontSize(14), color: c.mutedForeground)),
                           ),
                         ]),
+                      ],
+                      if (TaskService.adminEsekh) ...[
+                        context.rHeight(8),
+                        _OnoosonMur(task: t),
                       ],
                       if (t.subtasks.isNotEmpty) ...[
                         context.rHeight(10),
@@ -264,6 +270,38 @@ class _TaskCardState extends State<TaskCard> {
         ),
       ),
     );
+  }
+}
+
+/// Admin: хариуцагч болон оноогдсон ажилтнуудын нэр
+class _OnoosonMur extends StatelessWidget {
+  const _OnoosonMur({required this.task});
+  final CleaningTask task;
+
+  static String _ner(String id) => IrtsService.ajiltniiNerCache[id] ?? 'Тодорхойгүй';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final h = task.hariutsagchId;
+    final busad = task.ajiltnuud.where((id) => id.isNotEmpty && id != h).toSet().toList();
+    final style = TextStyle(fontSize: context.rFontSize(13), color: c.mutedForeground);
+
+    if (h.isEmpty && busad.isEmpty) {
+      return Row(children: [
+        Icon(Icons.person_off_outlined, size: context.rIconSize(14), color: c.destructive),
+        context.rWidth(4),
+        Text('Оноогоогүй', style: style.copyWith(color: c.destructive)),
+      ]);
+    }
+
+    return Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      Icon(Icons.people_alt_rounded, size: context.rIconSize(14), color: c.mutedForeground),
+      if (h.isNotEmpty)
+        _Chip(icon: Icons.star_rounded, text: _ner(h), ungu: const Color(0xFFF18F02)),
+      for (final id in busad.take(3)) _Chip(text: _ner(id), ungu: const Color(0xFF64748B)),
+      if (busad.length > 3) Text('+${busad.length - 3}', style: style),
+    ]);
   }
 }
 
