@@ -157,6 +157,10 @@ Map? chuluundGarsanChuluu(Map? mur, DateTime? khaakh) {
   return null;
 }
 
+/// irtsBack chuluunaasButsaakhIndexAvya(..., { idevkhtei: true })-тэй ижил:
+/// батлагдсан чөлөө эхлэхэд ажилтан автоматаар гарсанд тооцогдоно ("Гарах"
+/// дарахгүй), буцаж ирэхдээ "Орох (ч)" дарна — чөлөөний үеэр (эрт) эсвэл
+/// дууссаны дараа. Чөлөө дууссанаас хойш орсон минут хоцролт болно.
 bool chuluunaasButsaakhEsekh(Map? mur, DateTime? khaakh, DateTime odoo) {
   final irsen = ognooUnshikh(mur?['irsenTsag']);
   if (irsen == null || mur?['yawsanTsag'] != null) return false;
@@ -166,7 +170,11 @@ bool chuluunaasButsaakhEsekh(Map? mur, DateTime? khaakh, DateTime odoo) {
     final ekh = ognooUnshikh(u['ekhlekhOgnoo']);
     final tug = ognooUnshikh(u['duusakhOgnoo']);
     if (ekh == null || tug == null) continue;
-    if (!ekh.isAfter(odoo) && odoo.isBefore(tug)) return false;
+    if (!ekh.isAfter(odoo) && odoo.isBefore(tug)) {
+      // Одоо явагдаж буй чөлөө: ажил эхэлсний дараа эхэлсэн, ажил тарахаас өмнө
+      // дуусах, буцаж ороогүй бол "Орох (ч)"
+      return u['orsonTsag'] == null && ekh.isAfter(irsen) && (khaakh == null || tug.isBefore(khaakh));
+    }
     if (!tug.isAfter(odoo) &&
         (suuliin == null || tug.isAfter(ognooUnshikh(suuliin['duusakhOgnoo'])!))) {
       suuliin = u;
@@ -177,17 +185,15 @@ bool chuluunaasButsaakhEsekh(Map? mur, DateTime? khaakh, DateTime odoo) {
   return khaakh == null || ognooUnshikh(suuliin['duusakhOgnoo'])!.isBefore(khaakh);
 }
 
-/// Одоо явагдаж буй (эсвэл 30 минутын дотор эхлэх) батлагдсан, буцаж ороогүй чөлөө.
-/// Ийм үед "Гарах (чөлөө)" дарахад backend чөлөөнд гарсанд тооцож, дараа нь
-/// "Орох" дарахад гарсан цагийг цуцална (chuluundGarsanIndexAvya).
-Map? odooChuluu(Map? mur, DateTime odoo) {
-  for (final u in asArray(mur?['chuluuniiTurul'])) {
-    final ekh = ognooUnshikh(u['ekhlekhOgnoo']);
-    final tug = ognooUnshikh(u['duusakhOgnoo']);
-    if (ekh == null || tug == null || u['orsonTsag'] != null) continue;
-    if (!odoo.isBefore(ekh.subtract(const Duration(minutes: 30))) && odoo.isBefore(tug)) return u;
-  }
-  return null;
+/// Чөлөөнд автоматаар гарсан цаг: бүртгэгдсэн garsanTsag, эсвэл ажилтан ирсний
+/// дараа эхэлсэн, буцаж ороогүй чөлөө эхэлсэн бол чөлөөний эхлэх цаг.
+DateTime? chuluuniiGarsanTsag(Map u, Map? mur, DateTime odoo) {
+  final garsan = ognooUnshikh(u['garsanTsag']);
+  if (garsan != null) return garsan;
+  final ekh = ognooUnshikh(u['ekhlekhOgnoo']);
+  final irsen = ognooUnshikh(mur?['irsenTsag']);
+  if (ekh == null || irsen == null || ekh.isAfter(odoo) || !ekh.isAfter(irsen)) return null;
+  return ekh;
 }
 
 /// Одоо дарах ёстой товч
@@ -219,13 +225,10 @@ IrtsUildel irtsiinUildel({required Map? irts, required Map? barilga, DateTime? o
   }
   if (!irsen) return now.isBefore(khaakh) ? IrtsUildel.orokh : IrtsUildel.garakh;
 
+  // Чөлөө эхэлсэн (автоматаар гарсан) эсвэл дууссан бол буцаж "Орох (ч)".
+  // Цайнд гарсан үед цайны "Орох (ц)" нь цайны төгсгөлийг хамарсан чөлөөг мөн хаана.
   if (!(tsaiGarsan && !tsaiIrsen) && chuluunaasButsaakhEsekh(irts, khaakh, now)) {
     return IrtsUildel.chuluunaasOrokh;
-  }
-
-  // Батлагдсан чөлөөний үеэр (эсвэл эхлэхээс 30 минутын өмнө) — чөлөөнд гарах
-  if (!(tsaiGarsan && !tsaiIrsen) && now.isBefore(khaakh) && odooChuluu(irts, now) != null) {
-    return IrtsUildel.garakhChuluu;
   }
 
   final tsaiAlgassan = !tsaiGarsan && !now.isBefore(tsaiTug);
@@ -267,6 +270,7 @@ const irtsTuluvuud = <String, IrtsTuluv>{
 int _niitKhotsorson(Map m) =>
     ((m['khotsorsonMinut'] as num?) ?? 0).round() +
     ((m['khotsorsonMinutTsainiiTsag'] as num?) ?? 0).round() +
+    ((m['khotsorsonMinutChuluu'] as num?) ?? 0).round() +
     ((m['khotsorsonMinutGarakh'] as num?) ?? 0).round();
 
 /// Хоцролтын шалтгаан (нэр, минут) — зөвхөн 0-ээс их хэсгүүд.
@@ -277,6 +281,7 @@ List<(String, int)> khotsroltiinShaltgaan(Map? m) {
   return [
     ('Өглөө', v('khotsorsonMinut')),
     ('Цайнаас', v('khotsorsonMinutTsainiiTsag')),
+    ('Чөлөөнөөс', v('khotsorsonMinutChuluu')),
     ('Гарах дараагүй', v('khotsorsonMinutGarakh')),
   ].where((x) => x.$2 > 0).toList();
 }
@@ -404,7 +409,7 @@ SarynDun khugatsaanyDunTootsoo(List<Map> irtsuud, Map? barilga, DateTime ekh, Da
   var ajillasan = 0, khotsorson = 0, ertTarsan = 0, iluu = 0, irsen = 0, tasalsan = 0;
   for (final x in irtsuud) {
     ajillasan += n(x['ajillasanMinut']);
-    khotsorson += n(x['khotsorsonMinut']) + n(x['khotsorsonMinutTsainiiTsag']);
+    khotsorson += n(x['khotsorsonMinut']) + n(x['khotsorsonMinutTsainiiTsag']) + n(x['khotsorsonMinutChuluu']);
     ertTarsan += n(x['khotsorsonMinutGarakh']);
     iluu += n(x['iluurCagMinut']);
     if (x['irsenTsag'] != null) irsen++;

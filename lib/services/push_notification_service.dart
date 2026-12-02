@@ -368,12 +368,12 @@ class PushNotificationService {
       final g = garakh.where((t) => t.isAfter(now)).toSet().toList()..sort();
       final o = orokh.where((t) => t.isAfter(now)).toSet().toList()..sort();
       for (var i = 0; i < g.length && i < _chuluuIdToo ~/ 2; i++) {
-        await _irtsSanuulgaTovlo(_chuluuIdEkh + i * 2, g[i], 'Чөлөөний цаг боллоо',
-            'Чөлөөнд гарах цаг боллоо, "Гарах" бүртгэлээ дарна уу.');
+        await _irtsSanuulgaTovlo(_chuluuIdEkh + i * 2, g[i], 'Чөлөө эхэллээ',
+            'Чөлөөнд гарсан цаг автоматаар бүртгэгдлээ. Буцаж ирээд "Орох (ч)" дарна уу.');
       }
       for (var i = 0; i < o.length && i < _chuluuIdToo ~/ 2; i++) {
         await _irtsSanuulgaTovlo(_chuluuIdEkh + i * 2 + 1, o[i], 'Чөлөө дууслаа',
-            'Чөлөөний цаг дууслаа, буцаж ирээд "Орох" бүртгэлээ дарна уу.');
+            'Чөлөөний цаг дууслаа, "Орох (ч)" дарна уу. Хоцорсон минут хоцролтод тооцогдоно.');
       }
     } catch (e) {
       debugPrint('[PushNotification] Чөлөөний сануулга товлож чадсангүй: $e');

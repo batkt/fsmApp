@@ -183,7 +183,7 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
       if (ekh == null || tug == null) continue;
       unuudriinChuluu.add('${ekh.toIso8601String()}|${tug.toIso8601String()}');
       nemekh(ekh, tug,
-          garsan: u['garsanTsag'] != null || identical(u, chuluundGarsan),
+          garsan: chuluuniiGarsanTsag(u, irts, DateTime.now()) != null || identical(u, chuluundGarsan),
           orson: u['orsonTsag'] != null);
     }
 
@@ -823,7 +823,7 @@ class _Samba extends StatelessWidget {
       for (final u in chuluunuud)
         _UtgaMur(
           ner: 'Чөлөө ${_hm(ognooUnshikh(u['ekhlekhOgnoo']))}–${_hm(ognooUnshikh(u['duusakhOgnoo']))}',
-          utga: '${_hm(ognooUnshikh(u['garsanTsag']) ?? (identical(u, chuluundGarsan) ? ognooUnshikh(irts?['yawsanTsag']) : null))}'
+          utga: '${_hm(identical(u, chuluundGarsan) ? ognooUnshikh(irts?['yawsanTsag']) : chuluuniiGarsanTsag(u, irts, odoo))}'
               ' · ${_hm(ognooUnshikh(u['orsonTsag']))}',
           ungu: const Color(0xFF0EA5E9),
         ),
@@ -907,8 +907,9 @@ class _Samba extends StatelessWidget {
     for (final u in asArray(x?['chuluuniiTurul'])) {
       final ekh = ognooUnshikh(u['ekhlekhOgnoo']);
       final tug = ognooUnshikh(u['duusakhOgnoo']);
-      final garsan = ognooUnshikh(u['garsanTsag']) ??
-          (identical(u, chuluundGarsan) ? ognooUnshikh(x?['yawsanTsag']) : null);
+      final garsan = identical(u, chuluundGarsan)
+          ? ognooUnshikh(x?['yawsanTsag'])
+          : chuluuniiGarsanTsag(u, x, odoo);
       final orson = ognooUnshikh(u['orsonTsag']);
       final khuvaar = ekh != null && tug != null ? '${_hm(ekh)}–${_hm(tug)}' : '';
       final bodit = garsan != null || orson != null ? ' · гарсан ${_hm(garsan)} · орсон ${_hm(orson)}' : '';
