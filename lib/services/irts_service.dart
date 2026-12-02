@@ -311,6 +311,20 @@ class IrtsService {
     return (l(res[0]), l(res[1]));
   }
 
+  /// Барилгын бүх ажилтан (Admin орно) — ажилд хариуцагч/ажилтан сонгоход
+  static Future<List<Map<String, dynamic>>> bukhAjiltnuud() async {
+    final data = await _get('/ajiltan', {
+      'query': {
+        'baiguullagiinId': baiguullagiinId,
+        'barilguud': barilgiinId,
+      },
+      'khuudasniiDugaar': '1',
+      'khuudasniiKhemjee': '1000',
+    });
+    final list = (data is Map ? data['jagsaalt'] as List? : null) ?? [];
+    return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
   /// Барилгын ажилтнууд (Admin-аас бусад)
   static Future<List<Map<String, dynamic>>> ajiltnuud() async {
     final data = await _get('/ajiltan', {

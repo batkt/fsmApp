@@ -3,6 +3,7 @@ import '../models/project_model.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
 import 'task_service.dart';
+import 'irts_service.dart';
 
 /// Minimal service for /projects endpoints.
 class ProjectService {
@@ -24,6 +25,9 @@ class ProjectService {
     if (list is! List) return [];
 
     final all = list.map<Project>((j) => Project.fromJson(j)).toList();
+
+    // Admin вэбтэй адил байгууллагын бүх төслийг харна (гишүүн биш ч)
+    if (TaskService.adminEsekh) return all;
 
     // Keep projects where user is a worker, the manager, or assigned to one of
     // its tasks (ажилтныг төслийн даалгаварт л нэмсэн тохиолдол)
@@ -48,6 +52,31 @@ class ProjectService {
     if (list is! List) return [];
 
     return list.map<Project>((j) => Project.fromJson(j)).toList();
+  }
+
+  /// Шинэ төсөл (вэбийн tuluvluguu.js handleCreateProject-тэй ижил талбарууд).
+  /// Амжилттай бол шинэ төслийн ID, алдаа бол null (message-ийг [aldaa]-д).
+  static Future<(String?, String?)> uusgekh({required String ner, String tailbar = ''}) async {
+    final user = AuthService.currentUser;
+    if (user == null) return (null, 'Нэвтрээгүй байна');
+    String d(DateTime x) =>
+        '${x.year}-${x.month.toString().padLeft(2, '0')}-${x.day.toString().padLeft(2, '0')}';
+    final now = DateTime.now();
+    final res = await ApiService.post('/projects', body: {
+      'ner': ner.trim(),
+      'tailbar': tailbar.trim(),
+      'ekhlekhOgnoo': d(now),
+      'duusakhOgnoo': d(now.add(const Duration(days: 30))),
+      'color': '#F18F02',
+      'tuluv': 'shine',
+      'udirdagchId': user.id,
+      'ajiltnuud': [user.id],
+      'barilgiinId': IrtsService.barilgiinId,
+      'baiguullagiinId': user.baiguullagaId,
+    });
+    if (!res.success) return (null, res.message ?? 'Төсөл хадгалахад алдаа гарлаа');
+    final data = res.data is Map ? (res.data['data'] ?? res.data) : null;
+    return (data is Map ? data['_id']?.toString() : null, null);
   }
 
   /// Get a single project by ID.

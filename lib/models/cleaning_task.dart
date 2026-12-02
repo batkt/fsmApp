@@ -24,7 +24,7 @@ class CleaningTask {
   }
 
   /// Тухайн өдрийн салбарын ажил эхлэх/тарах цаг (barilga.ajillakhUdruud)
-  static ({TimeOfDay ekh, TimeOfDay tug}) _ajilTsag(DateTime udur) {
+  static ({TimeOfDay ekh, TimeOfDay tug}) ajilTsagAvya(DateTime udur) {
     final b = IrtsService.barilgaCache;
     final bloknuud = asArray(b?['ajillakhUdruud']);
     final kh = odriinKhuvaari(b, udur) ?? (bloknuud.isNotEmpty ? bloknuud.first : null);
@@ -35,6 +35,7 @@ class CleaningTask {
   }
 
   CleaningTask({
+    this.ajiltniiIduud = const [],
     required this.id,
     required this.title,
     required this.location,
@@ -133,7 +134,7 @@ class CleaningTask {
 
     // Бүтэн өдрийн / цаггүй даалгавар — салбарын тохиргооны ажлын цаг
     // (тохиргоо татагдаагүй бол 09:00–18:00)
-    final ajil = _ajilTsag(t.ekhlekhOgnoo != null
+    final ajil = ajilTsagAvya(t.ekhlekhOgnoo != null
         ? TimezoneService.toMongoliaTime(t.ekhlekhOgnoo!.toUtc())
         : TimezoneService.nowMongolia());
     final startTime = t.isDay
@@ -152,6 +153,7 @@ class CleaningTask {
     final date = start ?? TimezoneService.nowMongolia();
 
     return CleaningTask(
+      ajiltniiIduud: [if (t.hariutsagchId.isNotEmpty) t.hariutsagchId, ...t.ajiltnuud],
       id: t.id,
       title: t.ner,
       location: t.bairshil ?? '',
@@ -220,6 +222,8 @@ class CleaningTask {
 
   final String id;
   final String title;
+  /// Хариуцагч + ажилтнуудын ID (Admin өөрт оноогоогүй ажлыг шууд дуусгах эсэх)
+  final List<String> ajiltniiIduud;
   final String location;
   final DateTime date;
   final TimeOfDay startTime;

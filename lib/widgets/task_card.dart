@@ -12,11 +12,13 @@ class TaskCard extends StatefulWidget {
   const TaskCard({super.key, required this.task, required this.statusColor,
       required this.statusLabel, required this.onStart,
       required this.onFinish, required this.onAttachPhoto,
-      required this.onChat, required this.onTap});
+      required this.onChat, required this.onTap, this.shuudDuusgakh = false});
   final CleaningTask task;
   final Color statusColor;
   final String statusLabel;
   final VoidCallback onStart, onFinish, onAttachPhoto, onChat, onTap;
+  /// Admin: өөрт оноогоогүй ажлыг "Эхлэх"-гүйгээр шууд "Дуусгах"
+  final bool shuudDuusgakh;
 
   @override
   State<TaskCard> createState() => _TaskCardState();
@@ -43,7 +45,7 @@ class _TaskCardState extends State<TaskCard> {
     final c = context.colors;
     final t = widget.task;
     final done = t.status == TaskStatus.completed;
-    final prog = t.status == TaskStatus.inProgress;
+    final prog = t.status == TaskStatus.inProgress || widget.shuudDuusgakh;
     final sc = widget.statusColor;
     final (prioNer, prioUngu) = _prio(t.priority, c);
     final zuragToo = t.photoPaths.isNotEmpty ? t.photoPaths.length : t.photoCount;

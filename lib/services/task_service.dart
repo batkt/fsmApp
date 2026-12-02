@@ -45,10 +45,21 @@ class TaskService {
         .toList();
   }
 
+  /// Байгууллагын Admin эсэх (вэбтэй адил бүх төсөл/ажлыг харж, нэмж, дуусгана)
+  static bool get adminEsekh =>
+      (AuthService.currentUser?.role ?? '').toLowerCase() == 'admin';
+
   /// Fetch tasks assigned to the current user across all projects.
   static Future<List<ApiTask>> myTasks() async {
     final user = AuthService.currentUser;
     if (user == null) return [];
+
+    // Admin — байгууллагын бүх ажил (төсөлд гишүүн биш ч)
+    if (adminEsekh) {
+      await IrtsService.barilgaBelduulye();
+      final res = await ApiService.get('/tasks', query: {'baiguullagiinId': user.baiguullagaId});
+      return _parseList(res);
+    }
 
     // Task-level assignment (ажилтныг зөвхөн даалгаварт нэмсэн ч харагдана)
     final byId = <String, ApiTask>{for (final t in await assignedTasks()) t.id: t};
@@ -77,6 +88,17 @@ class TaskService {
     if (d is! Map<String, dynamic>) return null;
 
     return ApiTask.fromJson(d);
+  }
+
+  /// Шинэ ажил (вэбийн handleCreateTask-ийн payload). Алдааны мессеж эсвэл null.
+  static Future<String?> uusgekh(Map<String, dynamic> body) async {
+    final user = AuthService.currentUser;
+    final res = await ApiService.post('/tasks', body: {
+      'barilgiinId': IrtsService.barilgiinId,
+      'baiguullagiinId': user?.baiguullagaId,
+      ...body,
+    });
+    return res.success ? null : (res.message ?? 'Ажил хадгалахад алдаа гарлаа');
   }
 
   /// Update a task (e.g. change status).

@@ -27,6 +27,7 @@ import '../services/socket_service.dart';
 import '../services/notification_service.dart';
 import '../services/push_notification_service.dart';
 import '../widgets/app_toast.dart';
+import '../widgets/ajil_nemekh_sheet.dart';
 import '../widgets/walkthrough_wrapper.dart';
 import '../services/walkthrough_service.dart';
 import '../services/shake_detection_service.dart';
@@ -1181,6 +1182,9 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
   }
 
   Future<bool> _duusgakh(CleaningTask t) async {
+    // Admin өөрт оноогоогүй ажлыг дуусгавал өөрийн ажилласан цаг, трекер
+    // бүртгэхгүй — зөвхөн төлөвийг "Дууссан" болгоно (вэбтэй адил)
+    final adminShuud = _adminShuudDuusgakh(t);
     final zartsuulsan = await showAjilDuusgakhSheet(context, t);
     if (zartsuulsan == null || !mounted || t.status == TaskStatus.completed) return false;
 
@@ -1202,9 +1206,11 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
     }
 
     // Cancel live update timer
-    _liveUpdateTimer?.cancel();
-    _liveUpdateTimer = null;
-    _currentTrackingTask = null;
+    if (!adminShuud) {
+      _liveUpdateTimer?.cancel();
+      _liveUpdateTimer = null;
+      _currentTrackingTask = null;
+    }
 
     // Calculate the ACTUAL elapsed minutes BEFORE changing status to completed
     // (because elapsedMinutes getter uses status to decide which branch to use)
@@ -1240,11 +1246,13 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
     _syncWidget();
     _snack('"${t.title}" даалгавар дууссан');
 
-    // Stop native tracker
-    TaskTrackerService.stopTask();
+    if (!adminShuud) {
+      // Stop native tracker
+      TaskTrackerService.stopTask();
 
-    // End iOS Live Activity
-    WidgetService.endTaskActivity();
+      // End iOS Live Activity
+      WidgetService.endTaskActivity();
+    }
 
     final ajiltanTsag = [
       {
@@ -1265,7 +1273,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
     bool success = await TaskStatusService.updateTaskStatus(
       t.id,
       newStatus: 'duussan',
-      ajiltanTsag: ajiltanTsag,
+      ajiltanTsag: adminShuud ? null : ajiltanTsag,
     );
 
     // Retry once on failure
@@ -1277,7 +1285,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
       success = await TaskStatusService.updateTaskStatus(
         t.id,
         newStatus: 'duussan',
-        ajiltanTsag: ajiltanTsag,
+        ajiltanTsag: adminShuud ? null : ajiltanTsag,
       );
     }
 
@@ -1285,7 +1293,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
 
     if (!success) {
       // Revert on failure
-      setState(() => t.status = TaskStatus.inProgress);
+      setState(() => t.status = adminShuud ? TaskStatus.pending : TaskStatus.inProgress);
       _syncWidget();
       AppToast.show(
         context,
@@ -1642,6 +1650,13 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
               : '${_selectedDay.year}-${_selectedDay.month.toString().padLeft(2, '0')}-${_selectedDay.day.toString().padLeft(2, '0')}',
           khonkh: false,
           uildluud: [
+            // Admin: вэбтэй адил ажил, төсөл нэмнэ
+            if (TaskService.adminEsekh)
+              GradientTolgoi.tovch(
+                icon: Icons.add_rounded,
+                tailbar: 'Ажил / Төсөл нэмэх',
+                onPressed: _nemekh,
+              ),
             Builder(
               builder: (context) => GradientTolgoi.tovch(
                 icon: Icons.help_outline_rounded,
@@ -1733,6 +1748,7 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
                     onFinish: _handleFinish,
                     onAttachPhoto: _handlePhoto,
                     onTap: _openTaskDetail,
+                    shuudDuusgakh: _adminShuudDuusgakh,
                     onChat: (t) {
                       Navigator.push(
                         context,
@@ -1758,6 +1774,26 @@ class _State extends State<CleanerDashboardScreen> with WidgetsBindingObserver {
         ),
       ),
     );
+  }
+
+  // ── Admin: нэмэх, шууд дуусгах ──
+
+  /// Admin өөрт оноогоогүй (хийгдэж эхлээгүй ч) ажлыг шууд дуусгана
+  bool _adminShuudDuusgakh(CleaningTask t) =>
+      TaskService.adminEsekh &&
+      t.status != TaskStatus.completed &&
+      !t.ajiltniiIduud.contains(AuthService.currentUser?.id);
+
+  Future<void> _nemekh() async {
+    final nemsen = await showNemekhSongolt(
+      context,
+      tosluud: _apiProjects,
+      songosonTosol: _selectedProjectId,
+      ognoo: _selectedDay,
+    );
+    if (!nemsen || !mounted) return;
+    _snack('Амжилттай нэмэгдлээ');
+    await _loadProjects();
   }
 
   // ── Project API ──

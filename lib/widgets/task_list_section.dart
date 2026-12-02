@@ -14,6 +14,7 @@ class TaskListSection extends StatelessWidget {
   final void Function(CleaningTask) onAttachPhoto;
   final void Function(CleaningTask) onTap;
   final void Function(CleaningTask) onChat;
+  final bool Function(CleaningTask)? shuudDuusgakh;
 
   const TaskListSection({
     super.key,
@@ -26,6 +27,7 @@ class TaskListSection extends StatelessWidget {
     required this.onAttachPhoto,
     required this.onTap,
     required this.onChat,
+    this.shuudDuusgakh,
   });
 
   @override
@@ -98,6 +100,7 @@ class TaskListSection extends StatelessWidget {
               onAttachPhoto: () => onAttachPhoto(t),
               onTap: () => onTap(t),
               onChat: () => onChat(t),
+              shuudDuusgakh: shuudDuusgakh?.call(t) ?? false,
             ),
           ),
         ),
