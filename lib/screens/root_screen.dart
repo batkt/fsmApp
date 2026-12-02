@@ -750,7 +750,7 @@ class _NavTab extends StatelessWidget {
       overflow: TextOverflow.fade,
       softWrap: false,
       style: TextStyle(
-        fontSize: jijig ? 10.5 : 11.5,
+        fontSize: jijig ? 11 : 12,
         fontWeight: FontWeight.w500,
         color: ungu,
         letterSpacing: -0.1,

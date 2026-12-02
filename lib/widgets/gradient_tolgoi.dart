@@ -100,7 +100,7 @@ class GradientTolgoi extends StatelessWidget implements PreferredSizeWidget {
                 ],
                 Expanded(
                   child: DefaultTextStyle(
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w500, color: Colors.white),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: Colors.white),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,7 +110,7 @@ class GradientTolgoi extends StatelessWidget implements PreferredSizeWidget {
                             dedGarchig!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400, color: Color(0xD9FFFFFF)),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xD9FFFFFF)),
                           ),
                         garchigWidget ??
                             Text(garchig, maxLines: 1, overflow: TextOverflow.ellipsis),

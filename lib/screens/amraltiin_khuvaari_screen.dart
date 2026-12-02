@@ -230,7 +230,7 @@ class _AmraltiinKhuvaariScreenState extends State<AmraltiinKhuvaariScreen> {
                                   Expanded(
                                     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                       for (final d in [1, 10, 20, udriinToo])
-                                        Text('$d', style: TextStyle(fontSize: 11, color: c.mutedForeground, fontFeatures: _tabular)),
+                                        Text('$d', style: TextStyle(fontSize: 12, color: c.mutedForeground, fontFeatures: _tabular)),
                                     ]),
                                   ),
                                 ]),
@@ -316,7 +316,7 @@ class _Tailbar extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 4),
-      Text(ner, style: TextStyle(fontSize: 11, color: context.colors.mutedForeground)),
+      Text(ner, style: TextStyle(fontSize: 12, color: context.colors.mutedForeground)),
     ]);
   }
 }
@@ -356,11 +356,11 @@ class _Kart extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: b.ungu.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
-            child: Text(b.turulNer, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: b.ungu)),
+            child: Text(b.turulNer, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: b.ungu)),
           ),
           if (b.khuleegdej) ...[
             const SizedBox(height: 4),
-            const Text('Хүлээгдэж буй', style: TextStyle(fontSize: 11, color: Color(0xFFD97706))),
+            const Text('Хүлээгдэж буй', style: TextStyle(fontSize: 12, color: Color(0xFFD97706))),
           ],
         ]),
       ]),

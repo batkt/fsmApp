@@ -366,7 +366,7 @@ class _TooltipWidgetState extends State<_TooltipWidget> {
                 Text(
                   widget.step.description,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     color: c.mutedForeground,
                     height: 1.5,
                   ),

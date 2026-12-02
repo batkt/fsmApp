@@ -129,7 +129,7 @@ class _IrtsGazriinZuragState extends State<IrtsGazriinZurag> {
                 const SizedBox(width: 6),
                 Text(
                   dotor ? 'Оффисын бүсэд байна' : 'Бүсээс гадуур, оффисоос ${_zaiTekst(zai)}',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF0F172A)),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF0F172A)),
                 ),
               ]),
             ),

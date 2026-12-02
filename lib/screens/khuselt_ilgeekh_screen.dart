@@ -77,7 +77,7 @@ Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context,
               width: double.infinity,
               color: c.muted,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Text(b.key, style: TextStyle(fontSize: 13.5, color: c.mutedForeground)),
+              child: Text(b.key, style: TextStyle(fontSize: 14, color: c.mutedForeground)),
             ),
             for (final t in b.value)
               Builder(builder: (_) {
@@ -90,7 +90,7 @@ Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context,
                     leading: Icon(khaalttai ? Icons.lock_outline_rounded : t.icon, color: t == odoo ? _brand : c.mutedForeground),
                     title: Text(t.ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
                     subtitle: Text(khaalttai ? eeljKhaaltaiTailbar : t.tailbar,
-                        style: TextStyle(fontSize: 13, color: khaalttai ? c.destructive : c.mutedForeground)),
+                        style: TextStyle(fontSize: 14, color: khaalttai ? c.destructive : c.mutedForeground)),
                     trailing: t == odoo ? const Icon(Icons.check_rounded, color: _brand) : null,
                     onTap: khaalttai ? null : () => Navigator.pop(ctx, t),
                   ),
@@ -437,7 +437,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Хүсэлтийн төрөл', style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                    Text('Хүсэлтийн төрөл', style: TextStyle(fontSize: 14, color: c.mutedForeground)),
                     const SizedBox(height: 2),
                     Text(_turul.ner, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: _brand)),
                   ]),
@@ -463,7 +463,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
             Row(children: [
               Icon(Icons.description_outlined, size: 20, color: c.mutedForeground),
               const SizedBox(width: 8),
-              Text('Тайлбар', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+              Text('Тайлбар', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
             ]),
             const SizedBox(height: 8),
             TextField(
@@ -512,14 +512,14 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Амралтын мөнгө авах сар', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+                        Text('Амралтын мөнгө авах сар', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
                         Text(
                           _munguOlgokh == 'suul'
                               ? 'Сонгосон сарын сүүлд олгогдоно'
                               : _munguOlgokh == 'ekhen'
                                   ? 'Сонгосон сарын эхэнд олгогдоно'
                                   : 'Аль сард авахаа сонгоно уу',
-                          style: TextStyle(fontSize: 12.5, color: c.mutedForeground),
+                          style: TextStyle(fontSize: 12, color: c.mutedForeground),
                         ),
                       ]),
                     ),
@@ -540,7 +540,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
                           selected: songoson,
                           showCheckmark: false,
                           selectedColor: _brand,
-                          labelStyle: TextStyle(color: songoson ? Colors.white : c.primary, fontSize: 13),
+                          labelStyle: TextStyle(color: songoson ? Colors.white : c.primary, fontSize: 14),
                           backgroundColor: c.loginBackground,
                           side: BorderSide(color: songoson ? _brand : c.border),
                           shape: const StadiumBorder(),
@@ -556,7 +556,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
             if (_aldaa != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(_aldaa!, style: TextStyle(color: c.destructive, fontSize: 13)),
+                child: Text(_aldaa!, style: TextStyle(color: c.destructive, fontSize: 14)),
               ),
           ]),
         ),
@@ -637,7 +637,7 @@ class _OgnooMur extends StatelessWidget {
           ),
         );
     return Row(children: [
-      Text(ner, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+      Text(ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
       const Spacer(),
       tovch(utga, onTap),
       if (khoyrdugaar != null) ...[const SizedBox(width: 8), tovch(khoyrdugaar!, onTap2!)],

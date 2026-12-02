@@ -110,7 +110,7 @@ class _StatTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.rFontSize(11.5),
+                  fontSize: context.rFontSize(12),
                   color: selected ? Colors.white.withValues(alpha: 0.9) : c.mutedForeground,
                 ),
               ),

@@ -225,53 +225,84 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
     }
   }
 
-  /// Орой гарахаас өмнө дуусаагүй ажил байвал анхааруулна. true — гарахыг үргэлжлүүлнэ.
-  Future<bool> _garakhShalgakh() async {
+  /// Орой гарахаас өмнө "Хийгдэж байна" ажил байвал шалтгаан бичүүлнэ.
+  /// null — гарахыг цуцалсан; (shaltgaan: null) — дуусаагүй ажил алга;
+  /// (shaltgaan: '...') — шалтгаантай гарна (ирцэд хадгалагдана).
+  Future<({String? shaltgaan, List<String> ajluud})?> _garakhShalgakh() async {
     final ajluud = await _khiigdejBuiAjluud();
-    if (ajluud.isEmpty || !mounted) return true;
+    if (ajluud.isEmpty || !mounted) return (shaltgaan: null, ajluud: const <String>[]);
     final c = context.colors;
-    final garakh = await showDialog<bool>(
+    final shaltgaanCtrl = TextEditingController();
+    final shaltgaan = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: c.cardBackground,
-        icon: Icon(Icons.warning_amber_rounded, color: _brand, size: 32),
-        title: Text('Дуусаагүй ажил байна',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: c.primary)),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Өнөөдрийн дараах ажил "Хийгдэж байна" төлөвтэй байна. Гарахаасаа өмнө дуусгана уу.',
-              style: TextStyle(fontSize: 13.5, color: c.mutedForeground)),
-          const SizedBox(height: 12),
-          for (final t in ajluud.take(5))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(children: [
-                Icon(Icons.play_circle_outline_rounded, size: 18, color: _brand),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(t.title,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: c.primary)),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) {
+          final bichsen = shaltgaanCtrl.text.trim().isNotEmpty;
+          return AlertDialog(
+            backgroundColor: c.cardBackground,
+            icon: Icon(Icons.warning_amber_rounded, color: _brand, size: 32),
+            title: Text('Дуусаагүй ажил байна',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: c.primary)),
+            content: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Өнөөдрийн дараах ажил "Хийгдэж байна" төлөвтэй байна. Дуусгаагүй бол шалтгаанаа бичээд гарна уу.',
+                    style: TextStyle(fontSize: 14, color: c.mutedForeground)),
+                const SizedBox(height: 12),
+                for (final t in ajluud.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(children: [
+                      Icon(Icons.play_circle_outline_rounded, size: 18, color: _brand),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(t.title,
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: c.primary)),
+                      ),
+                    ]),
+                  ),
+                if (ajluud.length > 5)
+                  Text('+${ajluud.length - 5} бусад', style: TextStyle(fontSize: 12, color: c.mutedForeground)),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: shaltgaanCtrl,
+                  maxLines: 3,
+                  minLines: 2,
+                  maxLength: 300,
+                  onChanged: (_) => setD(() {}),
+                  style: TextStyle(fontSize: 14, color: c.primary),
+                  decoration: InputDecoration(
+                    hintText: 'Яагаад дуусгаагүй вэ? (заавал)',
+                    hintStyle: TextStyle(fontSize: 14, color: c.mutedForeground),
+                    isDense: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: _brand),
+                    ),
+                  ),
                 ),
               ]),
             ),
-          if (ajluud.length > 5)
-            Text('+${ajluud.length - 5} бусад', style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
-        ]),
-        actionsAlignment: MainAxisAlignment.spaceBetween,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Тэгсэн ч гарах', style: TextStyle(color: c.mutedForeground)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            style: ElevatedButton.styleFrom(backgroundColor: _brand, foregroundColor: Colors.white, elevation: 0),
-            child: const Text('Буцах'),
-          ),
-        ],
+            actionsAlignment: MainAxisAlignment.spaceBetween,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('Буцах', style: TextStyle(fontSize: 14, color: c.mutedForeground)),
+              ),
+              ElevatedButton(
+                onPressed: bichsen ? () => Navigator.pop(ctx, shaltgaanCtrl.text.trim()) : null,
+                style: ElevatedButton.styleFrom(backgroundColor: _brand, foregroundColor: Colors.white, elevation: 0),
+                child: const Text('Шалтгаантай гарах', style: TextStyle(fontSize: 14)),
+              ),
+            ],
+          );
+        },
       ),
     );
-    return garakh == true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => shaltgaanCtrl.dispose());
+    if (shaltgaan == null || shaltgaan.isEmpty) return null;
+    return (shaltgaan: shaltgaan, ajluud: ajluud.map((t) => t.title).toList());
   }
 
   Future<void> _burtguulye(IrtsUildel uildel) async {
@@ -279,12 +310,20 @@ class _IrtsScreenState extends State<IrtsScreen> with SingleTickerProviderStateM
     if (turul == null || _burtgej || _khuleelt) return;
     setState(() => _burtgej = true);
     // Орой гарахад өнөөдрийн "Хийгдэж байна" ажлыг шалгана (чөлөөнд гарахад биш)
-    if (uildel == IrtsUildel.garakh && !await _garakhShalgakh()) {
-      if (mounted) setState(() => _burtgej = false);
-      return;
+    String? duusaagviShaltgaan;
+    List<String> duusaagviAjluud = const [];
+    if (uildel == IrtsUildel.garakh) {
+      final shalgalt = await _garakhShalgakh();
+      if (shalgalt == null) {
+        if (mounted) setState(() => _burtgej = false);
+        return;
+      }
+      duusaagviShaltgaan = shalgalt.shaltgaan;
+      duusaagviAjluud = shalgalt.ajluud;
     }
     try {
-      await IrtsService.burtguulye(turul);
+      await IrtsService.burtguulye(turul,
+          duusaagviShaltgaan: duusaagviShaltgaan, duusaagviAjluud: duusaagviAjluud);
       if (mounted) {
         _khuleelt = true;
         _khuleeltTimer?.cancel();
@@ -503,7 +542,7 @@ class _DeedKhesek extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
                     child: Row(children: [
-                      Expanded(child: Text(aldaa!, style: TextStyle(fontSize: 13, color: c.destructive))),
+                      Expanded(child: Text(aldaa!, style: TextStyle(fontSize: 14, color: c.destructive))),
                       TextButton(onPressed: onDakhin, child: const Text('Дахин ачаалах')),
                     ]),
                   ),
@@ -536,7 +575,7 @@ class _DeedKhesek extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-                          child: Text(tailbar, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                          child: Text(tailbar, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: c.mutedForeground)),
                         ),
                       ),
                     ],
@@ -619,7 +658,7 @@ class _BurtgelTovchState extends State<_BurtgelTovch> {
               Text('${_garag[odoo.weekday - 1]}, ${odoo.month}-р сарын ${odoo.day}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                  style: TextStyle(fontSize: 14, color: c.mutedForeground)),
             ]),
           ),
           const SizedBox(width: 10),
@@ -683,7 +722,7 @@ class _BurtgelTovchState extends State<_BurtgelTovch> {
                           ),
                           const SizedBox(width: 10),
                           Text(widget.ner,
-                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: Colors.white)),
+                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white)),
                         ]),
                 ),
               ),
@@ -773,7 +812,7 @@ class _Samba extends StatelessWidget {
             textAlign: TextAlign.right,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13.5, color: c.mutedForeground, fontFeatures: _tabular),
+            style: TextStyle(fontSize: 14, color: c.mutedForeground, fontFeatures: _tabular),
           ),
         ),
       ]),
@@ -809,7 +848,7 @@ class _Samba extends StatelessWidget {
         ),
       ]),
       Text('${_ymd(doloonEkh)} - ${_ymd(doloonEkh.add(const Duration(days: 6)))}',
-          style: TextStyle(fontSize: 13.5, color: c.mutedForeground, fontFeatures: _tabular)),
+          style: TextStyle(fontSize: 14, color: c.mutedForeground, fontFeatures: _tabular)),
       const SizedBox(height: 10),
       Container(
         decoration: BoxDecoration(border: Border.all(color: c.border), borderRadius: BorderRadius.circular(16)),
@@ -885,8 +924,8 @@ class _Samba extends StatelessWidget {
       child: Column(children: [
        _DolooMur(
         udur: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_md(d), style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
-          Text(_garag[d.weekday - 1], style: TextStyle(fontSize: 11.5, color: c.mutedForeground)),
+          Text(_md(d), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
+          Text(_garag[d.weekday - 1], style: TextStyle(fontSize: 12, color: c.mutedForeground)),
         ]),
         irsen: Text(_hm(ognooUnshikh(x?['irsenTsag'])), style: _gUtga(c)),
         yawsan: Text(_hm(yawsan), style: _gUtga(c)),
@@ -898,7 +937,7 @@ class _Samba extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: tuluvUngu)),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tuluvUngu)),
         ),
        ),
        if (delgerengui.isNotEmpty) ...[
@@ -955,8 +994,8 @@ class _Samba extends StatelessWidget {
 
 }
 
-TextStyle _gTolgoi(AppColorScheme c) => TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.primary);
-TextStyle _gUtga(AppColorScheme c) => TextStyle(fontSize: 13.5, color: c.primary, fontFeatures: _tabular);
+TextStyle _gTolgoi(AppColorScheme c) => TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.primary);
+TextStyle _gUtga(AppColorScheme c) => TextStyle(fontSize: 14, color: c.primary, fontFeatures: _tabular);
 
 class _DolooMur extends StatelessWidget {
   const _DolooMur({required this.udur, required this.irsen, required this.yawsan, required this.aj, required this.tuluv});

@@ -76,7 +76,7 @@ class _FAQScreenState extends State<FAQScreen> {
                   Text(
                     'Тусламж',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 20,
                       fontWeight: FontWeight.w500,
                       color: c.primary,
                       letterSpacing: -0.5,
@@ -104,7 +104,7 @@ class _FAQScreenState extends State<FAQScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: TextField(
                 onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                style: TextStyle(fontSize: 15, color: c.primary),
+                style: TextStyle(fontSize: 16, color: c.primary),
                 decoration: InputDecoration(
                   hintText: 'Асуултаа хайх...',
                   hintStyle: TextStyle(color: c.mutedForeground.withOpacity(0.7)),
@@ -257,7 +257,7 @@ class _FAQScreenState extends State<FAQScreen> {
                         Text(
                           'Хэрэв та өөрийн хайж буй хариултыг олж чадаагүй бол манай тусламжийн багтай холбогдоно уу.',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: c.mutedForeground,
                             height: 1.5,
                           ),
@@ -386,7 +386,7 @@ class _FAQItemState extends State<_FAQItem> {
                     child: Text(
                       widget.question,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: c.primary,
                       ),

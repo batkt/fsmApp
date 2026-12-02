@@ -110,7 +110,7 @@ class _TaskCardState extends State<TaskCard> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: context.rFontSize(16.5),
+                          fontSize: context.rFontSize(16),
                           fontWeight: FontWeight.w500,
                           color: done ? c.mutedForeground : c.primary,
                           decoration: done ? TextDecoration.lineThrough : null,
@@ -125,7 +125,7 @@ class _TaskCardState extends State<TaskCard> {
                             child: Text(t.location,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: context.rFontSize(13.5), color: c.mutedForeground)),
+                                style: TextStyle(fontSize: context.rFontSize(14), color: c.mutedForeground)),
                           ),
                         ]),
                       ],
@@ -145,7 +145,7 @@ class _TaskCardState extends State<TaskCard> {
                           ),
                           context.rWidth(8),
                           Text('${t.subtasksDone}/${t.subtasks.length}',
-                              style: TextStyle(fontSize: context.rFontSize(12.5), color: c.mutedForeground)),
+                              style: TextStyle(fontSize: context.rFontSize(12), color: c.mutedForeground)),
                         ]),
                       ],
                       context.rHeight(12),
@@ -179,7 +179,7 @@ class _TaskCardState extends State<TaskCard> {
                           Row(children: [
                             Icon(Icons.check_circle_rounded, size: context.rIconSize(18), color: c.success),
                             context.rWidth(4),
-                            Text('Дууссан', style: TextStyle(fontSize: context.rFontSize(13.5), color: c.success)),
+                            Text('Дууссан', style: TextStyle(fontSize: context.rFontSize(14), color: c.success)),
                           ]),
                         if (t.subtasks.isNotEmpty || t.notes.isNotEmpty) ...[
                           context.rWidth(4),
@@ -231,7 +231,7 @@ class _TaskCardState extends State<TaskCard> {
                                 ),
                               if (t.subtasks.length > 5)
                                 Text('+${t.subtasks.length - 5} бусад — дарж дэлгэрэнгүй үзнэ үү',
-                                    style: TextStyle(fontSize: context.rFontSize(13), color: c.brandGreen)),
+                                    style: TextStyle(fontSize: context.rFontSize(14), color: c.brandGreen)),
                               if (t.notes.isNotEmpty) ...[
                                 if (t.subtasks.isNotEmpty) context.rHeight(6),
                                 Container(
@@ -249,7 +249,7 @@ class _TaskCardState extends State<TaskCard> {
                                       child: Text(t.notes,
                                           maxLines: 3,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(fontSize: context.rFontSize(13.5), color: c.primary)),
+                                          style: TextStyle(fontSize: context.rFontSize(14), color: c.primary)),
                                     ),
                                   ]),
                                 ),
@@ -319,7 +319,7 @@ class _IconTovch extends StatelessWidget {
               Icon(icon, size: context.rIconSize(17), color: ungu.withValues(alpha: idevkhtei ? 1 : 0.5)),
               if (too > 0) ...[
                 context.rWidth(4),
-                Text('$too', style: TextStyle(fontSize: context.rFontSize(12.5), color: ungu)),
+                Text('$too', style: TextStyle(fontSize: context.rFontSize(12), color: ungu)),
               ],
             ]),
           ),

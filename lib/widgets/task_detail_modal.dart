@@ -362,7 +362,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                                 Text(
                                   _statusLabel(t.status),
                                   style: TextStyle(
-                                    fontSize: context.rFontSize(11),
+                                    fontSize: context.rFontSize(12),
                                     fontWeight: FontWeight.w500,
                                     color: sc,
                                   ),
@@ -385,7 +385,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                             child: Text(
                               _prioLabel(t.priority),
                               style: TextStyle(
-                                fontSize: context.rFontSize(11),
+                                fontSize: context.rFontSize(12),
                                 fontWeight: FontWeight.w500,
                                 color: pc,
                               ),
@@ -410,7 +410,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                                   Text(
                                     'Бүтэн өдөр',
                                     style: TextStyle(
-                                      fontSize: context.rFontSize(11),
+                                      fontSize: context.rFontSize(12),
                                       fontWeight: FontWeight.w500,
                                       fontStyle: FontStyle.italic,
                                       decoration: TextDecoration.underline,
@@ -439,7 +439,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                                   Text(
                                     'Давтагдах',
                                     style: TextStyle(
-                                      fontSize: context.rFontSize(11),
+                                      fontSize: context.rFontSize(12),
                                       fontWeight: FontWeight.w500,
                                       fontStyle: FontStyle.italic,
                                       decoration: TextDecoration.underline,
@@ -1155,7 +1155,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                                                       style: TextStyle(
                                                         color: Colors.white,
                                                         fontSize: context
-                                                            .rFontSize(10),
+                                                            .rFontSize(11),
                                                         fontWeight:
                                                             FontWeight.w500,
                                                       ),
@@ -1339,7 +1339,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                                                       style: TextStyle(
                                                         color: Colors.white,
                                                         fontSize: context
-                                                            .rFontSize(10),
+                                                            .rFontSize(11),
                                                         fontWeight:
                                                             FontWeight.w500,
                                                       ),
@@ -1557,7 +1557,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                             _errorMessage!,
                             style: TextStyle(
                               color: c.destructive,
-                              fontSize: context.rFontSize(13),
+                              fontSize: context.rFontSize(14),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -1724,7 +1724,7 @@ class _InfoRow extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: context.rFontSize(11),
+                fontSize: context.rFontSize(12),
                 color: c.mutedForeground,
                 fontWeight: FontWeight.w500,
               ),
@@ -1808,7 +1808,7 @@ class _ProgressRow extends StatelessWidget {
                       Text(
                         'ЗАРЦУУЛСАН',
                         style: TextStyle(
-                          fontSize: context.rFontSize(11),
+                          fontSize: context.rFontSize(12),
                           fontWeight: FontWeight.w500,
                           color: c.mutedForeground,
                           letterSpacing: 0.5,
@@ -1840,7 +1840,7 @@ class _ProgressRow extends StatelessWidget {
                         Text(
                           ' / $total',
                           style: TextStyle(
-                            fontSize: context.rFontSize(13),
+                            fontSize: context.rFontSize(14),
                             color: c.mutedForeground,
                           ),
                         ),

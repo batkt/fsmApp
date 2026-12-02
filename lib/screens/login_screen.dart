@@ -487,7 +487,7 @@ class _LoginScreenState extends State<LoginScreen>
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(_garaltiinShaltgaan!, style: TextStyle(fontSize: 13, height: 1.35, color: c.primary)),
+          child: Text(_garaltiinShaltgaan!, style: TextStyle(fontSize: 14, height: 1.35, color: c.primary)),
         ),
         InkWell(
           borderRadius: BorderRadius.circular(99),
@@ -505,7 +505,7 @@ class _LoginScreenState extends State<LoginScreen>
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     Widget shoshgo(String t) => Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(t, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+      child: Text(t, style: TextStyle(fontSize: 14, color: c.mutedForeground)),
     );
     return AutofillGroup(
       child: Form(
@@ -534,7 +534,7 @@ class _LoginScreenState extends State<LoginScreen>
                       Text(
                         'FSM',
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 18,
                           fontWeight: FontWeight.w500,
                           color: c.primary,
                         ),
@@ -782,7 +782,7 @@ class _LoginScreenState extends State<LoginScreen>
       hintText: hint,
       hintStyle: TextStyle(
         color: c.mutedForeground.withValues(alpha: 0.8),
-        fontSize: 15,
+        fontSize: 16,
       ),
       prefixIcon: Padding(
         padding: const EdgeInsets.only(left: 16, right: 10),
@@ -1153,7 +1153,7 @@ class _Hero extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontFamily: 'monospace',
-                                      fontSize: jijig ? 12.5 : 14,
+                                      fontSize: jijig ? 12 : 14,
                                       letterSpacing: 0.8,
                                     ),
                                   ),
@@ -1464,7 +1464,7 @@ class _UgTailbar extends StatelessWidget {
                         '${ugs[i]} ',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.88),
-                          fontSize: 15.5,
+                          fontSize: 16,
                           height: 1.4,
                         ),
                       ),
@@ -1527,7 +1527,7 @@ class _ModulPilluud extends StatelessWidget {
                         Text(
                           _heroModuluud[i].bogino,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: Color(0xFF0B1020),
                           ),
                         ),
@@ -2374,7 +2374,7 @@ class _ForgotPasswordModalState extends State<_ForgotPasswordModal> {
         Text(
           'Нууц код сэргээх',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w500,
             color: c.primary,
           ),
@@ -2488,7 +2488,7 @@ class _ForgotPasswordModalState extends State<_ForgotPasswordModal> {
               child: Text(
                 'Код баталгаажуулах',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.w500,
                   color: c.primary,
                 ),
@@ -2544,7 +2544,7 @@ class _ForgotPasswordModalState extends State<_ForgotPasswordModal> {
                         LengthLimitingTextInputFormatter(1),
                       ],
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.w500,
                   color: c.primary,
                 ),
@@ -2620,7 +2620,7 @@ class _ForgotPasswordModalState extends State<_ForgotPasswordModal> {
           children: [
             Text(
               'Код ирээгүй юу? ',
-              style: TextStyle(fontSize: 13, color: c.mutedForeground),
+              style: TextStyle(fontSize: 14, color: c.mutedForeground),
             ),
             GestureDetector(
               onTap: _loading
@@ -2684,7 +2684,7 @@ class _ForgotPasswordModalState extends State<_ForgotPasswordModal> {
               child: Text(
                 'Дахин илгээх',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: c.brandGreen,
                 ),
@@ -2748,7 +2748,7 @@ class _ForgotPasswordModalState extends State<_ForgotPasswordModal> {
         Text(
           'Шинэ нууц код',
           style: TextStyle(
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w500,
             color: c.primary,
           ),
@@ -3151,7 +3151,7 @@ class _PinNud extends StatelessWidget {
                 tsifr!,
                 key: ValueKey('t$tsifr'),
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.w500,
                   color: c.primary,
                 ),

@@ -295,7 +295,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ? 'Face ID ашиглан хурдан нэвтрэх' 
                               : 'Хурууны хээ ашиглан хурдан нэвтрэх',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               color: c.mutedForeground,
                             ),
                           ),
@@ -332,7 +332,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ? 'Энэ төхөөрөмж Face ID дэмжихгүй байна.'
                             : 'Энэ төхөөрөмж хурууны хээг дэмжихгүй байна.',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           color: c.mutedForeground,
                         ),
                       ),
@@ -398,7 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Text(
                               themeMode == ThemeMode.system ? 'Системийн тохиргоо (Автомат)' : 'Гараар тохируулсан',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 color: c.mutedForeground,
                               ),
                             ),
@@ -546,7 +546,7 @@ class _StatCard extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 20,
                 fontWeight: FontWeight.w500,
                 color: color,
               ),
@@ -600,7 +600,7 @@ class _InfoRow extends StatelessWidget {
                 Text(
                   value,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: c.primary,
                   ),
@@ -642,7 +642,7 @@ class _SettingTile extends StatelessWidget {
           const Spacer(),
           Text(
             subtitle,
-            style: TextStyle(fontSize: 15, color: c.mutedForeground),
+            style: TextStyle(fontSize: 16, color: c.mutedForeground),
           ),
           const SizedBox(width: 4),
           Icon(Icons.chevron_right, size: 18, color: c.mutedForeground),

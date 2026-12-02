@@ -112,7 +112,7 @@ class _NotificationModalState extends State<NotificationModal> {
                       child: Text(
                         '$unread шинэ',
                         style: TextStyle(
-                          fontSize: context.rFontSize(13),
+                          fontSize: context.rFontSize(14),
                           fontWeight: FontWeight.w500,
                           color: c.destructive,
                         ),
@@ -265,7 +265,7 @@ class _NotifTile extends StatelessWidget {
                       Text(
                         _timeAgo(notif.time),
                         style: TextStyle(
-                          fontSize: context.rFontSize(13),
+                          fontSize: context.rFontSize(14),
                           color: c.mutedForeground,
                         ),
                       ),
@@ -275,7 +275,7 @@ class _NotifTile extends StatelessWidget {
                   Text(
                     notif.body,
                     style: TextStyle(
-                      fontSize: context.rFontSize(15),
+                      fontSize: context.rFontSize(16),
                       color: c.mutedForeground,
                       height: 1.3,
                     ),

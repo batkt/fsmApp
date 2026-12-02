@@ -100,7 +100,7 @@ class WorkEaseApp extends StatelessWidget {
               centerTitle: false,
               titleTextStyle: TextStyle(
                 color: AppColorScheme.light.primary,
-                fontSize: _isIOS ? 15 : 18,
+                fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
               iconTheme: IconThemeData(
@@ -109,24 +109,24 @@ class WorkEaseApp extends StatelessWidget {
             ),
 
             textTheme: TextTheme(
-              bodyLarge: TextStyle(fontSize: _isIOS ? 14 : 18),
-              bodyMedium: TextStyle(fontSize: _isIOS ? 13 : 16),
-              bodySmall: TextStyle(fontSize: _isIOS ? 11 : 14),
+              bodyLarge: TextStyle(fontSize: 14),
+              bodyMedium: TextStyle(fontSize: 14),
+              bodySmall: TextStyle(fontSize: 12),
               titleLarge: TextStyle(
-                fontSize: _isIOS ? 18 : 24,
+                fontSize: 18,
                 fontWeight: FontWeight.w500,
               ),
               titleMedium: TextStyle(
-                fontSize: _isIOS ? 16 : 20,
+                fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
               titleSmall: TextStyle(
-                fontSize: _isIOS ? 14 : 18,
+                fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
-              labelLarge: TextStyle(fontSize: _isIOS ? 13 : 16),
-              labelMedium: TextStyle(fontSize: _isIOS ? 11 : 14),
-              labelSmall: TextStyle(fontSize: _isIOS ? 10 : 13),
+              labelLarge: TextStyle(fontSize: 14),
+              labelMedium: TextStyle(fontSize: 12),
+              labelSmall: TextStyle(fontSize: 12),
             ),
             dividerColor: AppColorScheme.light.border,
             cardColor: AppColorScheme.light.cardBackground,
@@ -167,7 +167,7 @@ class WorkEaseApp extends StatelessWidget {
               centerTitle: false,
               titleTextStyle: TextStyle(
                 color: AppColorScheme.dark.primary,
-                fontSize: _isIOS ? 15 : 18,
+                fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
               iconTheme: IconThemeData(
@@ -176,24 +176,24 @@ class WorkEaseApp extends StatelessWidget {
             ),
 
             textTheme: TextTheme(
-              bodyLarge: TextStyle(fontSize: _isIOS ? 14 : 18),
-              bodyMedium: TextStyle(fontSize: _isIOS ? 13 : 16),
-              bodySmall: TextStyle(fontSize: _isIOS ? 11 : 14),
+              bodyLarge: TextStyle(fontSize: 14),
+              bodyMedium: TextStyle(fontSize: 14),
+              bodySmall: TextStyle(fontSize: 12),
               titleLarge: TextStyle(
-                fontSize: _isIOS ? 18 : 24,
+                fontSize: 18,
                 fontWeight: FontWeight.w500,
               ),
               titleMedium: TextStyle(
-                fontSize: _isIOS ? 16 : 20,
+                fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
               titleSmall: TextStyle(
-                fontSize: _isIOS ? 14 : 18,
+                fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
-              labelLarge: TextStyle(fontSize: _isIOS ? 13 : 16),
-              labelMedium: TextStyle(fontSize: _isIOS ? 11 : 14),
-              labelSmall: TextStyle(fontSize: _isIOS ? 10 : 13),
+              labelLarge: TextStyle(fontSize: 14),
+              labelMedium: TextStyle(fontSize: 12),
+              labelSmall: TextStyle(fontSize: 12),
             ),
             dividerColor: AppColorScheme.dark.border,
             cardColor: AppColorScheme.dark.cardBackground,

@@ -155,7 +155,7 @@ class _ProfailTsesScreenState extends State<ProfailTsesScreen> {
                       Text(ner,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w500, color: Colors.white)),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: Colors.white)),
                       if ((u?.albanTushaal ?? '').isNotEmpty)
                         Text(u!.albanTushaal, style: const TextStyle(fontSize: 14, color: Color(0xCCFFFFFF))),
                     ]),
@@ -260,7 +260,7 @@ class _ProfailTsesScreenState extends State<ProfailTsesScreen> {
             if (_khuvilbar.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16, left: 6),
-                child: Text('v $_khuvilbar', style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                child: Text('v $_khuvilbar', style: TextStyle(fontSize: 14, color: c.mutedForeground)),
               ),
           ]),
         ),
@@ -287,7 +287,7 @@ class _TolgoiPill extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: Colors.white)),
+                style: const TextStyle(fontSize: 14, color: Colors.white)),
           ),
         ]),
       );
@@ -310,7 +310,7 @@ class _BulgiinNer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
-        child: Text(ner, style: TextStyle(fontSize: 13.5, color: context.colors.mutedForeground)),
+        child: Text(ner, style: TextStyle(fontSize: 14, color: context.colors.mutedForeground)),
       );
 }
 
@@ -368,7 +368,7 @@ class _Mur extends StatelessWidget {
               child: Icon(icon, size: 19, color: Colors.white),
             ),
       title: Text(ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: ungu ?? c.primary)),
-      subtitle: tailbar == null ? null : Text(tailbar!, style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+      subtitle: tailbar == null ? null : Text(tailbar!, style: TextStyle(fontSize: 14, color: c.mutedForeground)),
       trailing: trailing ?? (onTap == null ? null : Icon(Icons.chevron_right_rounded, color: c.mutedForeground)),
     );
   }
@@ -419,7 +419,7 @@ class _IrtsHolbokhDialogState extends State<_IrtsHolbokhDialog> {
       title: const Text('Ирц бүртгэл холбох'),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('irts.zevtabs.mn-д нэвтэрдэг нэр, нууц үгээ оруулна уу.',
-            style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+            style: TextStyle(fontSize: 14, color: c.mutedForeground)),
         const SizedBox(height: 12),
         TextField(
           controller: _ner,
@@ -435,7 +435,7 @@ class _IrtsHolbokhDialogState extends State<_IrtsHolbokhDialog> {
         ),
         if (_aldaa != null) ...[
           const SizedBox(height: 10),
-          Text(_aldaa!, style: TextStyle(fontSize: 13, color: c.destructive)),
+          Text(_aldaa!, style: TextStyle(fontSize: 14, color: c.destructive)),
         ],
       ]),
       actions: [

@@ -469,12 +469,18 @@ class IrtsService {
   // ── Үйлдэл ──
 
   /// Ирц бүртгүүлэх. turul: orokh | chuluunaasOrokh | tsainiiGarakh | tsainiiOrokh | garakh
-  static Future<void> burtguulye(String turul) async {
+  /// [duusaagviShaltgaan] — орой "Хийгдэж байна" ажилтай гарахад бичүүлсэн шалтгаан
+  static Future<void> burtguulye(String turul,
+      {String? duusaagviShaltgaan, List<String> duusaagviAjluud = const []}) async {
     final bairshil = await _bairshilAvya();
     final orokh = turul == 'orokh' || turul == 'chuluunaasOrokh';
     final data = await _post(orokh ? '/irtsBurtguulye' : '/garsanTsagBurtguulye', {
       'turul': turul,
       'bairshil': ?bairshil,
+      if (duusaagviShaltgaan != null && duusaagviShaltgaan.isNotEmpty) ...{
+        'duusaagviAjilShaltgaan': duusaagviShaltgaan,
+        'duusaagviAjluud': duusaagviAjluud,
+      },
       'tokhiromjiinMedeelel': {
         // Backend утасны төхөөрөмж эсэхийг энэ талбараар шалгана
         'userAgent': Platform.isIOS

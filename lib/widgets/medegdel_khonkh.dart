@@ -242,7 +242,7 @@ class _MedegdelKhonkhState extends State<MedegdelKhonkh> {
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(color: Colors.white, width: 1.5),
               ),
-              child: Text(too, style: const TextStyle(fontSize: 10, height: 1, fontWeight: FontWeight.w500, color: Colors.white)),
+              child: Text(too, style: const TextStyle(fontSize: 11, height: 1, fontWeight: FontWeight.w500, color: Colors.white)),
             ),
           ),
       ]),
@@ -275,7 +275,7 @@ class _MedegdliinJagsaaltState extends State<_MedegdliinJagsaalt> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 8, 6),
           child: Row(children: [
-            Expanded(child: Text('Мэдэгдэл', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w500, color: c.primary))),
+            Expanded(child: Text('Мэдэгдэл', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: c.primary))),
             if (unshaagui > 0)
               TextButton.icon(
                 onPressed: () async {
@@ -294,7 +294,7 @@ class _MedegdliinJagsaaltState extends State<_MedegdliinJagsaalt> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.notifications_off_outlined, size: 48, color: c.mutedForeground.withValues(alpha: 0.5)),
                     const SizedBox(height: 8),
-                    Text('Мэдэгдэл алга', style: TextStyle(fontSize: 15, color: c.mutedForeground)),
+                    Text('Мэдэгдэл алга', style: TextStyle(fontSize: 16, color: c.mutedForeground)),
                   ]),
                 )
               : ListView.separated(

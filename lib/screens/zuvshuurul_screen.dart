@@ -187,7 +187,7 @@ class _ZuvshuurulScreenState extends State<ZuvshuurulScreen> with WidgetsBinding
                   child: Column(key: ValueKey(_i), children: [
                     Text(a.garchig,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w500, letterSpacing: -0.4, color: c.primary)),
+                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500, letterSpacing: -0.4, color: c.primary)),
                     const SizedBox(height: 40),
                     Container(
                       width: 88,
@@ -196,7 +196,7 @@ class _ZuvshuurulScreenState extends State<ZuvshuurulScreen> with WidgetsBinding
                       child: Icon(a.icon, size: 42, color: _brand),
                     ),
                     const SizedBox(height: 10),
-                    Text(a.ner, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+                    Text(a.ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
                     const SizedBox(height: 28),
                     Text(a.tailbar, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.5, color: c.mutedForeground)),
                     if (tuluvTekst != null) ...[
@@ -209,7 +209,7 @@ class _ZuvshuurulScreenState extends State<ZuvshuurulScreen> with WidgetsBinding
                               size: 16, color: tuluvUngu),
                           const SizedBox(width: 6),
                           Flexible(
-                            child: Text(tuluvTekst, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: tuluvUngu)),
+                            child: Text(tuluvTekst, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: tuluvUngu)),
                           ),
                         ]),
                       ),
@@ -223,14 +223,14 @@ class _ZuvshuurulScreenState extends State<ZuvshuurulScreen> with WidgetsBinding
                   child: FilledButton(
                     onPressed: _asuuj || _tuluv == null ? null : _gol,
                     style: FilledButton.styleFrom(backgroundColor: _brand, shape: const StadiumBorder()),
-                    child: Text(tovch, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500)),
+                    child: Text(tovch, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
                   ),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: _asuuj ? null : _daraakh,
                   style: TextButton.styleFrom(foregroundColor: c.mutedForeground),
-                  child: const Text('Дараа', style: TextStyle(fontSize: 15)),
+                  child: const Text('Дараа', style: TextStyle(fontSize: 16)),
                 ),
               ]),
             ),

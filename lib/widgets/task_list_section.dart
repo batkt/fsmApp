@@ -72,13 +72,13 @@ class TaskListSection extends StatelessWidget {
               context.rHeight(14),
               Text(
                 'Энэ өдөр даалгавар алга',
-                style: TextStyle(color: c.primary, fontSize: context.rFontSize(15), fontWeight: FontWeight.w500),
+                style: TextStyle(color: c.primary, fontSize: context.rFontSize(16), fontWeight: FontWeight.w500),
               ),
               context.rHeight(4),
               Text(
                 'Өөр өдөр сонгох эсвэл доош татаж шинэчилнэ үү',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: c.mutedForeground, fontSize: context.rFontSize(13)),
+                style: TextStyle(color: c.mutedForeground, fontSize: context.rFontSize(14)),
               ),
             ],
           ),

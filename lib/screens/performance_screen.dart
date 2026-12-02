@@ -264,7 +264,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
                       stripTime(_selectedDate) == stripTime(TimezoneService.nowMongolia())
                           ? 'Өнөөдөр: ${DateFormat('yyyy/MM/dd').format(_selectedDate)}'
                           : 'Сонгосон өдөр: ${DateFormat('yyyy/MM/dd').format(_selectedDate)}',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary),
                     ),
                   ),
                   Icon(Icons.keyboard_arrow_down_rounded, color: c.mutedForeground, size: 20),
@@ -286,7 +286,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
                   stripTime(_selectedDate) == stripTime(TimezoneService.nowMongolia()) 
                     ? 'Өнөөдрийн гүйцэтгэл' 
                     : '${_selectedDate.year}/${_selectedDate.month}/${_selectedDate.day} гүйцэтгэл',
-                  style: const TextStyle(color: Colors.white, fontSize: 15)),
+                  style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             ),
             const SizedBox(height: 20),
@@ -461,7 +461,7 @@ class _Mini extends StatelessWidget {
     Text(
       label,
       style: TextStyle(
-        fontSize: context.rFontSize(10.5),
+        fontSize: context.rFontSize(11),
         color: Colors.white70,
       ),
     ),
@@ -519,7 +519,7 @@ class _Card extends StatelessWidget {
         ),
         SizedBox(width: context.rSpacing(10)),
         Expanded(
-          child: Text(title, style: TextStyle(fontSize: context.rFontSize(15.5),
+          child: Text(title, style: TextStyle(fontSize: context.rFontSize(16),
               fontWeight: FontWeight.w500, color: c.primary),
               maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
@@ -542,7 +542,7 @@ class _AreaRow extends StatelessWidget {
   Widget build(BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.start, children: [
     Row(children: [
-      Expanded(child: Text(area, style: TextStyle(fontSize: context.rFontSize(15),
+      Expanded(child: Text(area, style: TextStyle(fontSize: context.rFontSize(16),
           color: c.primary), overflow: TextOverflow.ellipsis)),
       Text('$count/$total', style: TextStyle(fontSize: context.rFontSize(14),
           fontWeight: FontWeight.w500, color: color)),
@@ -584,7 +584,7 @@ class _InfoCard extends StatelessWidget {
         child: Icon(icon, color: Colors.white, size: context.rIconSize(20))),
       SizedBox(height: context.rSpacing(12)),
       Text(title, 
-          style: TextStyle(fontSize: context.rFontSize(13), color: c.mutedForeground),
+          style: TextStyle(fontSize: context.rFontSize(14), color: c.mutedForeground),
           maxLines: 1,
           overflow: TextOverflow.ellipsis),
       SizedBox(height: context.rSpacing(4)),
@@ -592,7 +592,7 @@ class _InfoCard extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.end,
         spacing: 4,
         children: [
-          Text(value, style: TextStyle(fontSize: context.rFontSize(26),
+          Text(value, style: TextStyle(fontSize: context.rFontSize(24),
               fontWeight: FontWeight.w500, color: c.primary)),
           if (unit.isNotEmpty) 
             Padding(padding: EdgeInsets.only(bottom: context.rSpacing(4)),
@@ -602,7 +602,7 @@ class _InfoCard extends StatelessWidget {
       ),
       SizedBox(height: context.rSpacing(4)),
       Text(subtitle, 
-          style: TextStyle(fontSize: context.rFontSize(13), color: c.mutedForeground),
+          style: TextStyle(fontSize: context.rFontSize(14), color: c.mutedForeground),
           maxLines: 1,
           overflow: TextOverflow.ellipsis),
     ]),
@@ -653,7 +653,7 @@ class _BarsPainter extends CustomPainter {
             Rect.fromLTWH(x, h-4, bw, 4), const Radius.circular(6)),
             Paint()..color = clr.withOpacity(0.1));
         final lp = TextPainter(text: TextSpan(text: lbls[i],
-            style: TextStyle(fontSize: 10, color: mutedClr, fontWeight: FontWeight.normal)),
+            style: TextStyle(fontSize: 11, color: mutedClr, fontWeight: FontWeight.normal)),
             textDirection: ui.TextDirection.ltr)..layout();
         lp.paint(cv, Offset(x+(bw-lp.width)/2, h+6));
       }
@@ -692,12 +692,12 @@ class _BarsPainter extends CustomPainter {
         final label = comp == val ? comp.toInt().toString() : '${comp.toInt()}/${val.toInt()}';
         final tp = TextPainter(text: TextSpan(
             text: label,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500,
                 color: clr)), textDirection: ui.TextDirection.ltr)..layout();
         tp.paint(cv, Offset(x+(bw-tp.width)/2, y-16));
       }
       final lp = TextPainter(text: TextSpan(text: lbls[i],
-          style: TextStyle(fontSize: 10,
+          style: TextStyle(fontSize: 11,
               color: hl ? clr : mutedClr,
               fontWeight: hl ? FontWeight.w500 : FontWeight.normal)),
           textDirection: ui.TextDirection.ltr)..layout();
@@ -738,7 +738,7 @@ class _LinePainter extends CustomPainter {
     }
     final tp = TextPainter(text: TextSpan(
         text: '${vals.last.toInt()}%',
-        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500,
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500,
             color: lc)), textDirection: ui.TextDirection.ltr)..layout();
     tp.paint(cv, Offset(pts.last.dx-tp.width-8, pts.last.dy-6));
   }

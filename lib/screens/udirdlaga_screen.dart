@@ -227,7 +227,7 @@ class _UdirdlagaScreenState extends State<UdirdlagaScreen> {
         Expanded(
           child: Text(unuudur ? 'Өнөөдөр, ${_md(_udur)}' : '${_udur.year}.${_md(_udur)}',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
         ),
         IconButton(
           onPressed: unuudur ? null : () => _udurSoliy(1),
@@ -356,7 +356,7 @@ class _Tab extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: const Color(0xFFE11D48), borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white, width: 1.5)),
-                child: Text('$too', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Colors.white)),
+                child: Text('$too', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white)),
               ),
             ],
           ]),
@@ -427,7 +427,7 @@ class _Chip extends StatelessWidget {
         backgroundColor: c.cardBackground,
         side: BorderSide(color: idevkhtei ? _brand : c.border),
         labelStyle: TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
           color: idevkhtei ? _brand : c.primary,
           fontFeatures: _tabular,
@@ -469,10 +469,10 @@ class _AjiltanMur extends StatelessWidget {
             Text(ovog.isNotEmpty ? '${ovog[0]}.$ner' : ner,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
             Text(
               '${_hm(ognooUnshikh(irts?['irsenTsag']))} – ${_hm(ognooUnshikh(irts?['yawsanTsag']))}',
-              style: TextStyle(fontSize: 13, color: c.mutedForeground, fontFeatures: _tabular),
+              style: TextStyle(fontSize: 14, color: c.mutedForeground, fontFeatures: _tabular),
             ),
           ]),
         ),
@@ -554,11 +554,11 @@ class _IluuTsagBodit extends StatelessWidget {
           child: Row(children: [
             Icon(icon, size: 15, color: c.mutedForeground),
             const SizedBox(width: 6),
-            SizedBox(width: 132, child: Text(ner, style: TextStyle(fontSize: 13, color: c.mutedForeground))),
-            Text(utga, style: TextStyle(fontSize: 13.5, color: c.primary, fontFeatures: _tabular)),
+            SizedBox(width: 132, child: Text(ner, style: TextStyle(fontSize: 14, color: c.mutedForeground))),
+            Text(utga, style: TextStyle(fontSize: 14, color: c.primary, fontFeatures: _tabular)),
             if (nemelt != null) ...[
               const SizedBox(width: 6),
-              Text(nemelt, style: TextStyle(fontSize: 12.5, color: nemeltUngu ?? c.mutedForeground, fontFeatures: _tabular)),
+              Text(nemelt, style: TextStyle(fontSize: 12, color: nemeltUngu ?? c.mutedForeground, fontFeatures: _tabular)),
             ],
             if (bairshil) ...[
               const SizedBox(width: 4),
@@ -633,7 +633,7 @@ class KhuseltKart extends StatelessWidget {
         Row(children: [
           Expanded(
             child: Text(h['ajiltniiNer']?.toString() ?? '—',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -650,7 +650,7 @@ class KhuseltKart extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 4),
-        Text(_khugatsaa, style: TextStyle(fontSize: 13.5, color: c.mutedForeground, fontFeatures: _tabular)),
+        Text(_khugatsaa, style: TextStyle(fontSize: 14, color: c.mutedForeground, fontFeatures: _tabular)),
         if ((h['tailbar'] ?? '').toString().isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(h['tailbar'].toString(), style: TextStyle(fontSize: 14, color: c.primary)),
@@ -713,7 +713,7 @@ class KhuseltKart extends StatelessWidget {
                 ? 'Зөвшөөрсөн${h['zuvshuruluusenAjiltniiNer'] != null ? ', ${h['zuvshuruluusenAjiltniiNer']}' : ''}'
                 : 'Татгалзсан${(h['tatgalzsanShaltgaan'] ?? '').toString().isNotEmpty ? ': ${h['tatgalzsanShaltgaan']}' : ''}',
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 12,
               fontWeight: FontWeight.w500,
               color: zuvshuursun ? _brand : const Color(0xFFDC2626),
             ),

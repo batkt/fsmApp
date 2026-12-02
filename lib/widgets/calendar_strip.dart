@@ -147,7 +147,7 @@ class _FullCalendarState extends State<FullCalendar>
                         Text(
                           '${date.day}',
                           style: TextStyle(
-                            fontSize: 22,
+                            fontSize: 20,
                             fontWeight: FontWeight.w500,
                             color: c.brandGreen,
                           ),
@@ -163,7 +163,7 @@ class _FullCalendarState extends State<FullCalendar>
                         Text(
                           '$dayName, $monthName сар',
                           style: TextStyle(
-                            fontSize: 17,
+                            fontSize: 18,
                             fontWeight: FontWeight.w500,
                             color: c.primary,
                           ),
@@ -218,7 +218,7 @@ class _FullCalendarState extends State<FullCalendar>
                     const SizedBox(height: 8),
                     Text(
                       'Энэ өдөр даалгавар байхгүй',
-                      style: TextStyle(color: c.mutedForeground, fontSize: 15),
+                      style: TextStyle(color: c.mutedForeground, fontSize: 16),
                     ),
                   ],
                 ),
@@ -250,7 +250,7 @@ class _FullCalendarState extends State<FullCalendar>
                               Text(
                                 t.timeRange.split(' - ')[0],
                                 style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w500,
                                   color: c.primary,
                                 ),
@@ -264,7 +264,7 @@ class _FullCalendarState extends State<FullCalendar>
                               Text(
                                 t.timeRange.split(' - ').last,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   color: c.mutedForeground,
                                 ),
                               ),
@@ -279,7 +279,7 @@ class _FullCalendarState extends State<FullCalendar>
                                 Text(
                                   t.title,
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w500,
                                     color: c.primary,
                                   ),
@@ -299,7 +299,7 @@ class _FullCalendarState extends State<FullCalendar>
                                       child: Text(
                                         t.location,
                                         style: TextStyle(
-                                          fontSize: 13,
+                                          fontSize: 14,
                                           color: c.mutedForeground,
                                         ),
                                         maxLines: 1,
@@ -327,7 +327,7 @@ class _FullCalendarState extends State<FullCalendar>
                               _statusLabel(t.status),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white,
                               ),
@@ -654,7 +654,7 @@ class _FullCalendarState extends State<FullCalendar>
                 Text(
                   'Долоо хоног шударна уу',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: c.mutedForeground.withOpacity(0.5),
                   ),
                 ),
@@ -727,7 +727,7 @@ class _FullCalendarState extends State<FullCalendar>
                   Text(
                     '${day.day}',
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 18,
                       fontWeight: FontWeight.w500,
                       color: isSelected ? _kartBrand : c.primary,
                     ),
@@ -842,7 +842,7 @@ class _FullCalendarState extends State<FullCalendar>
                       child: Text(
                         '$otherDay',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           color: c.mutedForeground.withOpacity(0.3),
                         ),
                       ),

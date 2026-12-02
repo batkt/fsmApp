@@ -36,11 +36,9 @@ class Responsive {
   /// Get responsive font size multiplier
   /// iOS devices get smaller base sizes, especially compact devices
   static double fontSizeMultiplier(BuildContext context) {
-    double baseMultiplier = 1.0;
-    if (isIOS) {
-       baseMultiplier = isCompactDevice(context) ? 0.65 : 0.8;
-    }
-    return baseMultiplier * SettingsService().fontSizeFactor;
+    // Үсгийн хэмжээ бүх дэлгэц, платформд нэг стандарт (body 14) — iOS дээр
+    // тусад нь жижигрүүлэхгүй, зөвхөн хэрэглэгчийн тохиргоогоор өөрчлөгдөнө.
+    return SettingsService().fontSizeFactor;
   }
 
   /// Get responsive icon size multiplier

@@ -602,7 +602,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                                         child: Text(
                                           m['agentDisplayName'],
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             fontWeight: FontWeight.w500,
                                             color: c.brandGreen,
                                           ),
@@ -683,7 +683,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                                             color: isUser
                                                 ? Colors.white.withOpacity(0.7)
                                                 : c.mutedForeground,
-                                            fontSize: 9,
+                                            fontSize: 11,
                                           ),
                                         ),
                                       ),

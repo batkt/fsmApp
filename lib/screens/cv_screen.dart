@@ -246,7 +246,7 @@ class _CvScreenState extends State<CvScreen> {
 
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${k.deed} хүртэл нэмж болно · тус бүр +${k.negjKhuvi}%',
-              style: TextStyle(fontSize: 13, color: context.colors.mutedForeground)),
+              style: TextStyle(fontSize: 14, color: context.colors.mutedForeground)),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (var i = 0; i < jagsaalt.length; i++)
@@ -415,7 +415,7 @@ class _CvScreenState extends State<CvScreen> {
                               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: c.primary)),
                           Text(
                             [_ajiltan['albanTushaal'], _ajiltan['utas']].where((e) => e != null && '$e'.isNotEmpty).join(' · '),
-                            style: TextStyle(fontSize: 13, color: c.mutedForeground),
+                            style: TextStyle(fontSize: 14, color: c.mutedForeground),
                           ),
                         ]),
                       ),
@@ -425,7 +425,7 @@ class _CvScreenState extends State<CvScreen> {
                       Expanded(
                         child: Text(
                           khuvi >= 100 ? 'Мэдээлэл бүрэн бөглөгдсөн' : 'Бөглөх тусам нэмэгдэнэ',
-                          style: TextStyle(fontSize: 13, color: c.mutedForeground),
+                          style: TextStyle(fontSize: 14, color: c.mutedForeground),
                         ),
                       ),
                       Text('$khuvi%',
@@ -520,12 +520,12 @@ class _KhesgiinMur extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(k.ner, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: c.primary)),
+                  Text(k.ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
                   if (tovch != null)
                     Text(tovch,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+                        style: TextStyle(fontSize: 12, color: c.mutedForeground)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -534,7 +534,7 @@ class _KhesgiinMur extends StatelessWidget {
               else if (zaaval)
                 const _Chip(text: 'Заавал', bugluguu: false, ulaan: true)
               else if (k.negjKhuvi != null && avsan > 0)
-                Text('${avsan ~/ k.negjKhuvi!}/${k.deed}', style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                Text('${avsan ~/ k.negjKhuvi!}/${k.deed}', style: TextStyle(fontSize: 14, color: c.mutedForeground)),
               Icon(Icons.chevron_right_rounded, color: c.mutedForeground),
             ]),
           ]),
@@ -556,7 +556,7 @@ class _Chip extends StatelessWidget {
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: ungu.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
-      child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: ungu)),
+      child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: ungu)),
     );
   }
 }

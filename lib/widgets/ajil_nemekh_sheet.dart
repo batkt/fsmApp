@@ -391,7 +391,7 @@ class _AjilNemekhState extends State<_AjilNemekh> {
                 selected: _zereglel == k,
                 onSelected: (_) => setState(() => _zereglel = k),
                 selectedColor: _brand.withValues(alpha: 0.16),
-                labelStyle: TextStyle(color: _zereglel == k ? _brand : c.primary, fontSize: 13),
+                labelStyle: TextStyle(color: _zereglel == k ? _brand : c.primary, fontSize: 14),
                 side: BorderSide(color: _zereglel == k ? _brand : c.border),
                 showCheckmark: false,
               ),
@@ -442,7 +442,7 @@ class _AjilNemekhState extends State<_AjilNemekh> {
                 child: Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final id in _ajiltnuud)
                     InputChip(
-                      label: Text(_ajiltniiNer(id), style: const TextStyle(fontSize: 12.5, color: Color(0xFFB45309))),
+                      label: Text(_ajiltniiNer(id), style: const TextStyle(fontSize: 12, color: Color(0xFFB45309))),
                       backgroundColor: const Color(0xFFFFF3DF),
                       side: BorderSide.none,
                       deleteIconColor: const Color(0xFFB45309),
@@ -594,7 +594,7 @@ class _SheetKhurei extends StatelessWidget {
                   child: Icon(icon, color: _brand, size: 20),
                 ),
                 const SizedBox(width: 12),
-                Text(garchig, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: c.primary)),
+                Text(garchig, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: c.primary)),
               ]),
             ),
             Flexible(
@@ -606,7 +606,7 @@ class _SheetKhurei extends StatelessWidget {
             if (aldaa != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                child: Text(aldaa!, style: TextStyle(color: c.destructive, fontSize: 13)),
+                child: Text(aldaa!, style: TextStyle(color: c.destructive, fontSize: 14)),
               ),
             if (khadgalakh != null)
               Padding(
@@ -659,7 +659,7 @@ class _Talbar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(ner, style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+        Text(ner, style: TextStyle(fontSize: 12, color: c.mutedForeground)),
         const SizedBox(height: 6),
         child,
       ]),
@@ -681,7 +681,7 @@ class _Orolt extends StatelessWidget {
       autofocus: autofocus,
       minLines: mur,
       maxLines: mur == 1 ? 1 : 4,
-      style: TextStyle(fontSize: 14.5, color: c.primary),
+      style: TextStyle(fontSize: 14, color: c.primary),
       decoration: _oroltDekor(c, hint),
     );
   }
@@ -702,7 +702,7 @@ class _Songogch<T> extends StatelessWidget {
       items: items,
       onChanged: onChanged,
       hint: Text(hint, style: TextStyle(color: c.mutedForeground, fontSize: 14)),
-      style: TextStyle(fontSize: 14.5, color: c.primary),
+      style: TextStyle(fontSize: 14, color: c.primary),
       dropdownColor: c.cardBackground,
       decoration: _oroltDekor(c, hint),
     );
@@ -729,7 +729,7 @@ class _Tovch extends StatelessWidget {
           Expanded(
             child: Text(text,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14.5, color: c.primary, fontFeatures: const [FontFeature.tabularFigures()])),
+                style: TextStyle(fontSize: 14, color: c.primary, fontFeatures: const [FontFeature.tabularFigures()])),
           ),
         ]),
       ),
@@ -749,13 +749,13 @@ class _OnooSongolt extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
       decoration: BoxDecoration(border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
       child: Row(children: [
-        Expanded(child: Text(ner, style: TextStyle(fontSize: 13, color: c.mutedForeground))),
+        Expanded(child: Text(ner, style: TextStyle(fontSize: 14, color: c.mutedForeground))),
         IconButton(
           visualDensity: VisualDensity.compact,
           onPressed: utga > 0 ? () => onChanged(utga - 1) : null,
           icon: const Icon(Icons.remove_rounded, size: 18),
         ),
-        Text('$utga', style: TextStyle(fontSize: 15, color: c.primary, fontFeatures: const [FontFeature.tabularFigures()])),
+        Text('$utga', style: TextStyle(fontSize: 16, color: c.primary, fontFeatures: const [FontFeature.tabularFigures()])),
         IconButton(
           visualDensity: VisualDensity.compact,
           onPressed: utga < 10 ? () => onChanged(utga + 1) : null,
@@ -783,8 +783,8 @@ class _SongoltMur extends StatelessWidget {
         decoration: BoxDecoration(color: _brand.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
         child: Icon(icon, color: _brand, size: 22),
       ),
-      title: Text(garchig, style: TextStyle(fontSize: 15, color: c.primary)),
-      subtitle: Text(tailbar, style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+      title: Text(garchig, style: TextStyle(fontSize: 16, color: c.primary)),
+      subtitle: Text(tailbar, style: TextStyle(fontSize: 12, color: c.mutedForeground)),
       trailing: Icon(Icons.chevron_right_rounded, color: c.mutedForeground),
     );
   }

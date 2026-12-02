@@ -31,7 +31,7 @@ class DashboardHeader extends StatelessWidget {
           ),
           child: Text(
             usag,
-            style: TextStyle(fontSize: context.rFontSize(17), fontWeight: FontWeight.w500, color: Colors.white),
+            style: TextStyle(fontSize: context.rFontSize(18), fontWeight: FontWeight.w500, color: Colors.white),
           ),
         ),
         context.rWidth(10),
@@ -40,7 +40,7 @@ class DashboardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Сайн байна уу 👋',
-                  style: TextStyle(fontSize: context.rFontSize(12.5), color: c.mutedForeground)),
+                  style: TextStyle(fontSize: context.rFontSize(12), color: c.mutedForeground)),
               Text(
                 ner.isEmpty ? 'Ажилтан' : ner,
                 maxLines: 1,

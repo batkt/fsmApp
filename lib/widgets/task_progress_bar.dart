@@ -45,7 +45,7 @@ class TaskProgressBar extends StatelessWidget {
         Text(
           '$completedCount / $totalCount дууссан',
           style: TextStyle(
-            fontSize: context.rFontSize(12.5),
+            fontSize: context.rFontSize(12),
             color: c.mutedForeground,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

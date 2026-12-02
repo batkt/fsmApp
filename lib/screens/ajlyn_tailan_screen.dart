@@ -282,7 +282,7 @@ class _Garchig extends StatelessWidget {
         child: Row(children: [
           Icon(icon, size: 18, color: ungu),
           const SizedBox(width: 6),
-          Text(ner, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: context.colors.primary)),
+          Text(ner, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: context.colors.primary)),
         ]),
       );
 }
@@ -320,7 +320,7 @@ class _Mur extends StatelessWidget {
           const SizedBox(width: 8),
         ],
         Expanded(child: Text(ner, style: TextStyle(fontSize: 14, color: c.mutedForeground))),
-        Text(utga, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
+        Text(utga, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
       ]),
     );
   }

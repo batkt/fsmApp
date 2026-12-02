@@ -213,7 +213,7 @@ class _ToastWidgetState extends State<_ToastWidget> with SingleTickerProviderSta
                         Text(
                           '${(data.progress! * 100).toInt()}%',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: FontWeight.w500,
                             color: data.color,
                           ),

@@ -309,7 +309,7 @@ class _NuurScreenState extends State<NuurScreen> {
                               backgroundColor: Colors.white.withValues(alpha: 0.2),
                               child: Text(
                                 _tovchNer(user?.ner ?? ''),
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.white),
                               ),
                             ),
                           ),
@@ -318,7 +318,7 @@ class _NuurScreenState extends State<NuurScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(_mendchilgee, style: const TextStyle(fontSize: 13, color: Color(0xCCFFFFFF))),
+                          Text(_mendchilgee, style: const TextStyle(fontSize: 14, color: Color(0xCCFFFFFF))),
                           Text(
                             _bukhNer(user),
                             maxLines: 1,
@@ -340,7 +340,7 @@ class _NuurScreenState extends State<NuurScreen> {
                         const Icon(Icons.calendar_today_rounded, size: 14, color: Colors.white),
                         const SizedBox(width: 6),
                         Text('${_garag[now.weekday - 1]}, ${now.month}-р сарын ${now.day}',
-                            style: const TextStyle(fontSize: 13, color: Colors.white)),
+                            style: const TextStyle(fontSize: 14, color: Colors.white)),
                       ]),
                     ),
                   ]),
@@ -378,7 +378,7 @@ class _NuurScreenState extends State<NuurScreen> {
                               Row(children: [
                                 Expanded(
                                   child: Text('Энэ сарын ирц',
-                                      style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                                      style: TextStyle(fontSize: 14, color: c.mutedForeground)),
                                 ),
                                 Icon(Icons.chevron_right_rounded, size: 20, color: c.mutedForeground),
                               ]),
@@ -456,7 +456,7 @@ class _NuurScreenState extends State<NuurScreen> {
                   // ── Үйлчилгээ ──
                   Padding(
                     padding: const EdgeInsets.only(left: 4, bottom: 12),
-                    child: Text('Үйлчилгээ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary)),
+                    child: Text('Үйлчилгээ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary)),
                   ),
                   Container(
                     padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
@@ -543,7 +543,7 @@ class _UilchilgeeTovch extends StatelessWidget {
                   ),
                   child: Text(u.too > 99 ? '99+' : '${u.too}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 10.5, color: Colors.white)),
+                      style: const TextStyle(fontSize: 11, color: Colors.white)),
                 ),
               ),
           ]),
@@ -582,7 +582,7 @@ class _KhuviTsagirag extends StatelessWidget {
               Text('${(v * 100).round()}%',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: c.primary,
                       fontFeatures: const [FontFeature.tabularFigures()])),
-              Text(tailbar, style: TextStyle(fontSize: 10.5, color: c.mutedForeground)),
+              Text(tailbar, style: TextStyle(fontSize: 11, color: c.mutedForeground)),
             ]),
           ),
         ),
@@ -642,9 +642,9 @@ class _MiniStat extends StatelessWidget {
           child: Icon(icon, size: 14, color: ungu),
         ),
         const SizedBox(width: 8),
-        Expanded(child: Text(ner, style: TextStyle(fontSize: 13, color: c.mutedForeground))),
+        Expanded(child: Text(ner, style: TextStyle(fontSize: 14, color: c.mutedForeground))),
         Text(utga,
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: c.primary,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.primary,
                 fontFeatures: const [FontFeature.tabularFigures()])),
       ]),
     );
@@ -670,7 +670,7 @@ class _AnkhaarPill extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 16, color: ungu),
             const SizedBox(width: 6),
-            Text(text, style: TextStyle(fontSize: 13, color: ungu)),
+            Text(text, style: TextStyle(fontSize: 14, color: ungu)),
             const SizedBox(width: 2),
             Icon(Icons.chevron_right_rounded, size: 16, color: ungu),
           ]),
@@ -753,7 +753,7 @@ class _AjilKart extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text('Өнөөдрийн ажил', style: TextStyle(fontSize: 13, color: c.mutedForeground))),
+                  Expanded(child: Text('Өнөөдрийн ажил', style: TextStyle(fontSize: 14, color: c.mutedForeground))),
                   Icon(Icons.chevron_right_rounded, size: 20, color: c.mutedForeground),
                 ]),
                 const SizedBox(height: 6),
@@ -837,7 +837,7 @@ class _CvSanuulga extends StatelessWidget {
                 Text(dutuu.isNotEmpty ? 'Заавал: ${dutuu.join(', ')}' : 'Бүрэн бөглөж мэдээллээ гүйцээгээрэй',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: c.mutedForeground)),
+                    style: TextStyle(fontSize: 12, color: c.mutedForeground)),
               ]),
             ),
             const SizedBox(width: 4),

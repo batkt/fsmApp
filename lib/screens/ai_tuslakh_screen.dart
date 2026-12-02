@@ -225,7 +225,7 @@ class _Bombogo extends StatelessWidget {
             : SelectableText(
                 m.content,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 14,
                   height: 1.45,
                   color: minii ? Colors.white : (m.aldaa ? c.destructive : c.primary),
                 ),

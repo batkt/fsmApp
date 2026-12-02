@@ -206,11 +206,11 @@ class _AjilDuusgakhSheetState extends State<_AjilDuusgakhSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Ажил дуусгах', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: c.primary)),
+                    Text('Ажил дуусгах', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: c.primary)),
                     Text(widget.task.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13.5, color: c.mutedForeground)),
+                        style: TextStyle(fontSize: 14, color: c.mutedForeground)),
                   ]),
                 ),
               ]),
@@ -220,10 +220,10 @@ class _AjilDuusgakhSheetState extends State<_AjilDuusgakhSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('Зарцуулсан бараа материал',
-                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: c.primary)),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.primary)),
                   const SizedBox(height: 4),
                   Text('Энэ ажилд ашигласан бараа материалаа сонгож тоо хэмжээг оруулна уу. Ашиглаагүй бол шууд дуусгана.',
-                      style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+                      style: TextStyle(fontSize: 12, color: c.mutedForeground)),
                   const SizedBox(height: 12),
                   for (final s in _songoltuud) _songoltMur(s, c),
                   _nemekhKheseg(c),
@@ -258,7 +258,7 @@ class _AjilDuusgakhSheetState extends State<_AjilDuusgakhSheet> {
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                     ),
                   ),
                 ),
@@ -283,7 +283,7 @@ class _AjilDuusgakhSheetState extends State<_AjilDuusgakhSheet> {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.ner, style: TextStyle(fontSize: 14.5, color: c.primary)),
+            Text(s.ner, style: TextStyle(fontSize: 14, color: c.primary)),
             const SizedBox(height: 2),
             Text('Үлдэгдэл: ${_too(s.deedToo)} ${s.negjNer}',
                 style: TextStyle(fontSize: 12, color: c.mutedForeground)),
@@ -301,12 +301,12 @@ class _AjilDuusgakhSheetState extends State<_AjilDuusgakhSheet> {
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: c.primary),
+            style: TextStyle(fontSize: 16, color: c.primary),
             decoration: InputDecoration(
               isDense: true,
               hintText: '0',
               suffixText: s.negjNer,
-              suffixStyle: TextStyle(fontSize: 11, color: c.mutedForeground),
+              suffixStyle: TextStyle(fontSize: 12, color: c.mutedForeground),
               filled: true,
               fillColor: c.cardBackground,
               contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -338,13 +338,13 @@ class _AjilDuusgakhSheetState extends State<_AjilDuusgakhSheet> {
     if (_achaalakhAldaa != null) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(_achaalakhAldaa!, style: TextStyle(fontSize: 13, color: c.destructive)),
+        child: Text(_achaalakhAldaa!, style: TextStyle(fontSize: 14, color: c.destructive)),
       );
     }
     if (_baraanuud.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text('Бараа материал бүртгэгдээгүй байна', style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+        child: Text('Бараа материал бүртгэгдээгүй байна', style: TextStyle(fontSize: 14, color: c.mutedForeground)),
       );
     }
 
@@ -395,7 +395,7 @@ class _AjilDuusgakhSheetState extends State<_AjilDuusgakhSheet> {
           child: jagsaalt.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('Илэрц олдсонгүй', style: TextStyle(fontSize: 13, color: c.mutedForeground)),
+                  child: Text('Илэрц олдсонгүй', style: TextStyle(fontSize: 14, color: c.mutedForeground)),
                 )
               : ListView.separated(
                   shrinkWrap: true,

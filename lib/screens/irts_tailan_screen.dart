@@ -191,7 +191,7 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                   if (_aldaa != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(_aldaa!, style: TextStyle(color: c.destructive, fontSize: 13)),
+                      child: Text(_aldaa!, style: TextStyle(color: c.destructive, fontSize: 14)),
                     ),
 
                   // ── Хураангуй: ажилласан цаг / хуваарьт ──
@@ -207,10 +207,10 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Row(children: [
-                        Text('Ажилласан цаг', style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.8))),
+                        Text('Ажилласан цаг', style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.8))),
                         const Spacer(),
                         Text(_achaallaj ? '' : '${(dun.khuvi * 100).round()}%',
-                            style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.8), fontFeatures: _tabular)),
+                            style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.8), fontFeatures: _tabular)),
                       ]),
                       const SizedBox(height: 6),
                       FittedBox(
@@ -220,11 +220,11 @@ class _IrtsTailanScreenState extends State<IrtsTailanScreen> {
                           TextSpan(children: [
                             TextSpan(
                               text: utga(dun.ajillasan),
-                              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w500, letterSpacing: -0.8, color: Colors.white),
+                              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w500, letterSpacing: -0.8, color: Colors.white),
                             ),
                             TextSpan(
                               text: '  / фонд ${tsagMinutTekst(dun.khuvaart)}',
-                              style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: 0.7)),
+                              style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.7)),
                             ),
                           ]),
                           style: const TextStyle(fontFeatures: _tabular),
@@ -420,7 +420,7 @@ class _OdriinMur extends StatelessWidget {
         SizedBox(
           width: 44,
           child: Column(children: [
-            Text(_garag[ognoo.weekday - 1], style: TextStyle(fontSize: 11, color: c.mutedForeground)),
+            Text(_garag[ognoo.weekday - 1], style: TextStyle(fontSize: 12, color: c.mutedForeground)),
             Text('${ognoo.day}',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
           ]),
@@ -429,7 +429,7 @@ class _OdriinMur extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${_hm(ognooUnshikh(x['irsenTsag']))} – ${_hm(ognooUnshikh(x['yawsanTsag']))}',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
             if (t != null)
               Row(children: [
                 Container(width: 7, height: 7, decoration: BoxDecoration(color: t.ungu, shape: BoxShape.circle)),
@@ -517,12 +517,12 @@ class _UeShatKart extends StatelessWidget {
             child: Text(ner,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.primary)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: c.primary)),
           ),
         ]),
         const SizedBox(height: 2),
         Text('${_md(ekh)} – ${_md(suuliin)}',
-            style: TextStyle(fontSize: 11.5, color: c.mutedForeground, fontFeatures: _tabular)),
+            style: TextStyle(fontSize: 12, color: c.mutedForeground, fontFeatures: _tabular)),
         const SizedBox(height: 10),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -531,7 +531,7 @@ class _UeShatKart extends StatelessWidget {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
         ),
         Text('/ фонд ${tsagMinutTekst(dun.khuvaart)}',
-            style: TextStyle(fontSize: 11.5, color: c.mutedForeground, fontFeatures: _tabular)),
+            style: TextStyle(fontSize: 12, color: c.mutedForeground, fontFeatures: _tabular)),
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
@@ -562,7 +562,7 @@ class _UeMur extends StatelessWidget {
       padding: const EdgeInsets.only(top: 3),
       child: Row(children: [
         Expanded(child: Text(ner, style: TextStyle(fontSize: 12, color: c.mutedForeground))),
-        Text(utga, style: TextStyle(fontSize: 12.5, color: c.primary, fontFeatures: _tabular)),
+        Text(utga, style: TextStyle(fontSize: 12, color: c.primary, fontFeatures: _tabular)),
       ]),
     );
   }

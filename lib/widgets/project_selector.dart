@@ -103,7 +103,7 @@ class ProjectSelector extends StatelessWidget {
                 name,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: c.brandGreen,
                 ),
@@ -187,7 +187,7 @@ class ProjectSelector extends StatelessWidget {
                             Text(
                               '${projects.length} төсөл олдлоо',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 color: mc.mutedForeground,
                               ),
                             ),
@@ -253,7 +253,7 @@ class ProjectSelector extends StatelessWidget {
                                     Text(
                                       'Бүх төсөл',
                                       style: TextStyle(
-                                        fontSize: 15,
+                                        fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                         color: selectedProjectId == 'all'
                                             ? mc.brandGreen
@@ -353,7 +353,7 @@ class ProjectSelector extends StatelessWidget {
                                       Text(
                                         project.ner,
                                         style: TextStyle(
-                                          fontSize: 15,
+                                          fontSize: 16,
                                           fontWeight: FontWeight.w500,
                                           color: isSelected
                                               ? mc.brandGreen

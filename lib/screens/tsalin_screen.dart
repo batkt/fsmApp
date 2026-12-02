@@ -175,10 +175,10 @@ class _TsalinScreenState extends State<TsalinScreen> {
         builder: (ctx, setS) => Padding(
           padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Цалингийн данс оруулах', style: TextStyle(fontSize: 17, color: ctx.colors.primary)),
+            Text('Цалингийн данс оруулах', style: TextStyle(fontSize: 18, color: ctx.colors.primary)),
             const SizedBox(height: 4),
             Text('Хадгалсны дараа өөрчлөх бол нягтлантай холбогдоно.',
-                style: TextStyle(fontSize: 12.5, color: ctx.colors.mutedForeground)),
+                style: TextStyle(fontSize: 12, color: ctx.colors.mutedForeground)),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: bank,
@@ -203,7 +203,7 @@ class _TsalinScreenState extends State<TsalinScreen> {
             ),
             if (aldaa != null) ...[
               const SizedBox(height: 8),
-              Text(aldaa!, style: TextStyle(fontSize: 12.5, color: ctx.colors.destructive)),
+              Text(aldaa!, style: TextStyle(fontSize: 12, color: ctx.colors.destructive)),
             ],
             const SizedBox(height: 16),
             FilledButton(
@@ -262,7 +262,7 @@ class _TsalinScreenState extends State<TsalinScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text('Ажиллах фонд цаг', style: TextStyle(fontSize: 13.5, color: c.primary)),
+                child: Text('Ажиллах фонд цаг', style: TextStyle(fontSize: 14, color: c.primary)),
               ),
             ]),
             for (final (i, u) in _ueShatuud!.indexed) ...[
@@ -290,13 +290,13 @@ class _TsalinScreenState extends State<TsalinScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Цалингийн данс', style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+                Text('Цалингийн данс', style: TextStyle(fontSize: 12, color: c.mutedForeground)),
                 const SizedBox(height: 2),
                 if (dans.isNotEmpty) ...[
-                  Text(dans, style: TextStyle(fontSize: 17, color: c.primary, fontFeatures: _tabular)),
-                  if (bank.isNotEmpty) Text(bank, style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+                  Text(dans, style: TextStyle(fontSize: 18, color: c.primary, fontFeatures: _tabular)),
+                  if (bank.isNotEmpty) Text(bank, style: TextStyle(fontSize: 12, color: c.mutedForeground)),
                 ] else
-                  Text('Данс бүртгэгдээгүй', style: TextStyle(fontSize: 15, color: c.primary)),
+                  Text('Данс бүртгэгдээгүй', style: TextStyle(fontSize: 16, color: c.primary)),
               ]),
             ),
             if (dans.isEmpty && _dans?['zasakhBolomjtoi'] == true)
@@ -455,12 +455,12 @@ class _TsalinScreenState extends State<TsalinScreen> {
                                       Text(baiguullaga,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.8))),
+                                          style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.8))),
                                     if (garchig.isNotEmpty)
                                       Text(garchig,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(fontSize: 15, color: Colors.white)),
+                                          style: const TextStyle(fontSize: 16, color: Colors.white)),
                                   ]),
                                 ),
                               ]),
@@ -469,7 +469,7 @@ class _TsalinScreenState extends State<TsalinScreen> {
                             Row(children: [
                               Expanded(
                                 child: Text('${t['jil']} оны ${t['sar']}-р сар · Гарт олгох',
-                                    style: TextStyle(fontSize: 13.5, color: Colors.white.withValues(alpha: 0.85))),
+                                    style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.85))),
                               ),
                               IconButton(
                                 tooltip: _nuukh ? 'Дүнг харуулах' : 'Дүнг нуух',
@@ -486,7 +486,7 @@ class _TsalinScreenState extends State<TsalinScreen> {
                               alignment: Alignment.centerLeft,
                               child: Text('${_u(t['gartOlgokh'])} ₮',
                                   style: const TextStyle(
-                                    fontSize: 34,
+                                    fontSize: 32,
                                     fontWeight: FontWeight.w500,
                                     letterSpacing: -0.5,
                                     color: Colors.white,
@@ -504,17 +504,17 @@ class _TsalinScreenState extends State<TsalinScreen> {
                               child: Row(children: [
                                 Icon(Icons.payments_rounded, size: 18, color: Colors.white.withValues(alpha: 0.85)),
                                 const SizedBox(width: 8),
-                                Text('Үндсэн цалин', style: TextStyle(fontSize: 13.5, color: Colors.white.withValues(alpha: 0.85))),
+                                Text('Үндсэн цалин', style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.85))),
                                 const Spacer(),
                                 Text('${_u(t['undsenTsalin'])} ₮',
-                                    style: const TextStyle(fontSize: 14.5, color: Colors.white, fontFeatures: _tabular)),
+                                    style: const TextStyle(fontSize: 14, color: Colors.white, fontFeatures: _tabular)),
                               ]),
                             ),
                           ]),
                         ),
                         if (orshil.isNotEmpty) ...[
                           const SizedBox(height: 12),
-                          Text(orshil, style: TextStyle(fontSize: 13.5, height: 1.4, color: c.mutedForeground)),
+                          Text(orshil, style: TextStyle(fontSize: 14, height: 1.4, color: c.mutedForeground)),
                         ],
                         const SizedBox(height: 14),
                         // Цаг
@@ -547,7 +547,7 @@ class _TsalinScreenState extends State<TsalinScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text('Ажиллах цагийн ${((ajillasan / fond) * 100).clamp(0, 999).round()}% ажилласан',
-                                    style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
+                                    style: TextStyle(fontSize: 12, color: c.mutedForeground)),
                               ],
                             ]),
                           );
@@ -584,10 +584,10 @@ class _TsalinScreenState extends State<TsalinScreen> {
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(children: [
-                                Text('Гарт олгох', style: TextStyle(fontSize: 15, color: c.primary)),
+                                Text('Гарт олгох', style: TextStyle(fontSize: 16, color: c.primary)),
                                 const Spacer(),
                                 Text('${_u(t['gartOlgokh'])} ₮',
-                                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: zUngu, fontFeatures: _tabular)),
+                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: zUngu, fontFeatures: _tabular)),
                               ]),
                             ),
                             if (_kh('uridchilgaa') && uridchilgaa > 0) ...[
@@ -600,13 +600,13 @@ class _TsalinScreenState extends State<TsalinScreen> {
                         if (khul.isNotEmpty || (_kh('batalsan') && t['batalsanTsag'] != null)) ...[
                           const SizedBox(height: 12),
                           if (khul.isNotEmpty)
-                            Text(khul, style: TextStyle(fontSize: 12.5, height: 1.4, color: c.mutedForeground)),
+                            Text(khul, style: TextStyle(fontSize: 12, height: 1.4, color: c.mutedForeground)),
                           if (_kh('batalsan') && t['batalsanTsag'] != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
                                 'Баталсан: ${t['batalsanAjiltniiNer'] ?? 'нягтлан'} · ${t['batalsanTsag'].toString().substring(0, 10).replaceAll('-', '.')}',
-                                style: TextStyle(fontSize: 11.5, color: c.mutedForeground.withValues(alpha: 0.8)),
+                                style: TextStyle(fontSize: 12, color: c.mutedForeground.withValues(alpha: 0.8)),
                               ),
                             ),
                         ],
@@ -636,9 +636,9 @@ class _UeShatMur extends StatelessWidget {
     final suulOdor = tug.subtract(const Duration(days: 1));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('${o(ekh)} – ${o(suulOdor)}', style: TextStyle(fontSize: 13.5, color: c.primary, fontFeatures: _tabular)),
+        Text('${o(ekh)} – ${o(suulOdor)}', style: TextStyle(fontSize: 14, color: c.primary, fontFeatures: _tabular)),
         const Spacer(),
-        Text('${(dun.khuvi * 100).round()}%', style: TextStyle(fontSize: 12.5, color: ungu, fontFeatures: _tabular)),
+        Text('${(dun.khuvi * 100).round()}%', style: TextStyle(fontSize: 12, color: ungu, fontFeatures: _tabular)),
       ]),
       const SizedBox(height: 6),
       ClipRRect(
@@ -652,9 +652,9 @@ class _UeShatMur extends StatelessWidget {
       ),
       const SizedBox(height: 6),
       Row(children: [
-        Text('Ажилласан ', style: TextStyle(fontSize: 12.5, color: c.mutedForeground)),
-        Text(tsagMinutTekst(dun.ajillasan), style: TextStyle(fontSize: 13, color: c.primary, fontFeatures: _tabular)),
-        Text(' / ${tsagMinutTekst(dun.khuvaart)}', style: TextStyle(fontSize: 12.5, color: c.mutedForeground, fontFeatures: _tabular)),
+        Text('Ажилласан ', style: TextStyle(fontSize: 12, color: c.mutedForeground)),
+        Text(tsagMinutTekst(dun.ajillasan), style: TextStyle(fontSize: 14, color: c.primary, fontFeatures: _tabular)),
+        Text(' / ${tsagMinutTekst(dun.khuvaart)}', style: TextStyle(fontSize: 12, color: c.mutedForeground, fontFeatures: _tabular)),
         const Spacer(),
         Text('${dun.ajlynUdur} ажлын өдөр', style: TextStyle(fontSize: 12, color: c.mutedForeground)),
       ]),
@@ -697,7 +697,7 @@ class _TsagTile extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(utga, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
+          child: Text(utga, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: c.primary, fontFeatures: _tabular)),
         ),
         Text(ner, style: TextStyle(fontSize: 12, color: c.mutedForeground)),
       ]),
@@ -717,7 +717,7 @@ class _Garchig extends StatelessWidget {
       child: Row(children: [
         Icon(icon, size: 18, color: ungu),
         const SizedBox(width: 6),
-        Text(ner, style: TextStyle(fontSize: 13.5, color: ungu)),
+        Text(ner, style: TextStyle(fontSize: 14, color: ungu)),
       ]),
     );
   }
@@ -735,10 +735,10 @@ class _Mur extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: zuraastai ? BoxDecoration(border: Border(top: BorderSide(color: c.border))) : null,
       child: Row(children: [
-        Expanded(child: Text(ner, style: TextStyle(fontSize: 15, color: tod ? c.primary : c.mutedForeground))),
+        Expanded(child: Text(ner, style: TextStyle(fontSize: 16, color: tod ? c.primary : c.mutedForeground))),
         Text(utga,
             style: TextStyle(
-              fontSize: tod ? 17 : 15,
+              fontSize: tod ? 18 : 16,
               fontWeight: FontWeight.w500,
               color: tod ? _brand : (ungu ?? c.primary),
               fontFeatures: _tabular,

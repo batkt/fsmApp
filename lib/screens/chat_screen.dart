@@ -597,7 +597,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           'Мессеж байхгүй байна',
                           style: TextStyle(
                             color: c.mutedForeground,
-                            fontSize: 15,
+                            fontSize: 16,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -605,7 +605,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           'Эхлээд мессеж бичнэ үү',
                           style: TextStyle(
                             color: c.mutedForeground.withOpacity(0.7),
-                            fontSize: 13,
+                            fontSize: 14,
                           ),
                         ),
                       ],
@@ -785,7 +785,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             child: TextField(
                               controller: _msgCtrl,
                               onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                              style: TextStyle(color: c.primary, fontSize: 15),
+                              style: TextStyle(color: c.primary, fontSize: 16),
                               textInputAction: TextInputAction.send,
                               onSubmitted: (_) => _sendText(),
                               maxLines: 4,
@@ -870,7 +870,7 @@ class _ChatScreenState extends State<ChatScreen> {
               'Мессеж устгагдлаа',
               style: TextStyle(
                 color: c.mutedForeground,
-                fontSize: 13,
+                fontSize: 14,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -1020,7 +1020,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       padding: const EdgeInsets.only(left: 4, bottom: 4),
                       child: Text(
                         msg.ajiltniiNer,
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: c.brandGreen),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c.brandGreen),
                       ),
                     ),
   
@@ -1074,7 +1074,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     Text(
                                       msg.replyTo!.ajiltniiNer,
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w500,
                                         color: isMine ? Colors.white : c.brandGreen,
                                       ),
@@ -1118,7 +1118,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                       children: [
                                         Icon(Icons.insert_drive_file_rounded, size: 20, color: textColor.withOpacity(0.8)),
                                         const SizedBox(width: 8),
-                                        Flexible(child: Text(msg.fileName ?? 'Файл', style: TextStyle(color: textColor, fontSize: 13, decoration: TextDecoration.underline))),
+                                        Flexible(child: Text(msg.fileName ?? 'Файл', style: TextStyle(color: textColor, fontSize: 14, decoration: TextDecoration.underline))),
                                       ],
                                     ),
   
@@ -1131,8 +1131,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
                                       if (msg.isEdited)
-                                        Text('зассан ', style: TextStyle(fontSize: 9, fontStyle: FontStyle.italic, color: timeColor.withOpacity(0.7))),
-                                      Text(time, style: TextStyle(fontSize: 10, color: timeColor)),
+                                        Text('зассан ', style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: timeColor.withOpacity(0.7))),
+                                      Text(time, style: TextStyle(fontSize: 11, color: timeColor)),
                                       if (isMine) ...[
                                         const SizedBox(width: 4),
                                         Icon(
@@ -1391,7 +1391,7 @@ class _AttachOption extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w500,
               color: context.colors.primary,
             ),

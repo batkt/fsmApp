@@ -276,7 +276,7 @@ class _Tab extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: const Color(0xFFE11D48), borderRadius: BorderRadius.circular(99)),
-                child: Text('$too', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Colors.white)),
+                child: Text('$too', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white)),
               ),
             ],
           ]),
