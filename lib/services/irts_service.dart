@@ -526,17 +526,6 @@ class IrtsService {
     });
   }
 
-  /// Ажилтны эрхийн тохиргоонд "Нөхөн чөлөө авах" идэвхтэй эсэх (серверээс
-  /// шинээр уншина — админ эрх өгсний дараа дахин нэвтрэх шаардлагагүй)
-  static Future<bool> nukhunChuluuErkhtei() async {
-    try {
-      final data = await _post('/tokenoorAjiltanAvya', {});
-      return data is Map && (data['tokhirgoo'] as Map?)?['nukhunChuluuErkh'] == true;
-    } catch (_) {
-      return false;
-    }
-  }
-
   /// Илүү цагийн хүсэлт (нэг өдөр, эхлэх–дуусах цаг)
   static Future<void> iluuTsagKhuseltIlgeeye({
     required DateTime ognoo,

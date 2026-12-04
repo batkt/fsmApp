@@ -23,8 +23,8 @@ class KhuseltTurul {
 
 const khuseltTurluud = [
   KhuseltTurul('chuluu', 'Чөлөө', 'Цагаар чөлөө авах', Icons.schedule_rounded, 'Ажиллаагүй'),
-  // Зөвхөн "Нөхөн чөлөө авах" эрхтэй ажилтанд харагдана
-  KhuseltTurul('nukhunChuluu', 'Нөхөн чөлөө', 'Цалингаас хасагдахгүй чөлөө', Icons.event_available_rounded, 'Ажиллаагүй'),
+  // Бүх ажилтан хүснэ; зөвхөн Admin шийдвэрлэнэ
+  KhuseltTurul('nukhunChuluu', 'Нөхөн чөлөө', 'Нөхөж амрах чөлөө', Icons.event_available_rounded, 'Ажиллаагүй'),
   KhuseltTurul('iluuTsag', 'Илүү цаг', 'Ажлын цагаас гадуур ажилласан', Icons.more_time_rounded, 'Илүү ажилласан'),
   KhuseltTurul('eelj', 'Ээлжийн амралт', 'Хоногоор амрах', Icons.beach_access_rounded, 'Амралт'),
   KhuseltTurul('uvchiin', 'Өвчтэй', 'Эмнэлгийн чөлөө', Icons.healing_rounded, 'Амралт'),
@@ -47,7 +47,7 @@ const eeljKhaaltaiTailbar = 'Энэ онд ээлжийн амралтаа ав�
 /// Төрөл сонгох доод цонх (бүлэглэсэн жагсаалт). [eeljKhaalttai] бол
 /// ээлжийн амралтыг сонгох боломжгүй (саарал, шалтгаантай).
 Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context,
-    {KhuseltTurul? odoo, bool eeljKhaalttai = false, bool nukhunErkhtei = false}) {
+    {KhuseltTurul? odoo, bool eeljKhaalttai = false}) {
   FocusManager.instance.primaryFocus?.unfocus();
   final c = context.colors;
   return showModalBottomSheet<KhuseltTurul>(
@@ -61,7 +61,6 @@ Future<KhuseltTurul?> khuseltTurulSongokh(BuildContext context,
     builder: (ctx) {
       final bulguud = <String, List<KhuseltTurul>>{};
       for (final t in khuseltTurluud) {
-        if (t.key == 'nukhunChuluu' && !nukhunErkhtei) continue;
         bulguud.putIfAbsent(t.buleg, () => []).add(t);
       }
       return SafeArea(
@@ -169,7 +168,6 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
   /// Барилгын тохиргоо: ekhen | suul (сарын эхэн/сүүлд олгоно)
   String? _munguOlgokh;
   /// "Нөхөн чөлөө авах" эрхтэй эсэх (төрөл сонгох цонхонд харуулах)
-  bool _nukhunErkhtei = false;
   /// Өвчтэй амралтад заавал хавсаргах өвчний бичгийн зураг
   Uint8List? _zuragBytes;
   String? _zuragNer;
@@ -196,9 +194,6 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
   @override
   void initState() {
     super.initState();
-    IrtsService.nukhunChuluuErkhtei().then((v) {
-      if (mounted) setState(() => _nukhunErkhtei = v);
-    });
     IrtsService.miniiKhuseltuud().then((l) {
       if (!mounted) return;
       setState(() => _eeljKhaalttai = eeljiinAmraltAvsan(l));
@@ -417,7 +412,7 @@ class _KhuseltIlgeekhScreenState extends State<KhuseltIlgeekhScreen> {
               onTap: () async {
                 _nuukh();
                 final t = await khuseltTurulSongokh(context,
-                    odoo: _turul, eeljKhaalttai: _eeljKhaalttai, nukhunErkhtei: _nukhunErkhtei);
+                    odoo: _turul, eeljKhaalttai: _eeljKhaalttai);
                 if (t != null) {
                   setState(() {
                     // Нөхөн чөлөө — тохиргооны ажлын цаг; илүү цаг — ажил

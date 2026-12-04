@@ -44,6 +44,8 @@ class _KhuseltScreenState extends State<KhuseltScreen> {
     final minii = IrtsService.ajiltan?.id;
     return _bukh
         .where((h) => _erkhuud.contains(h['turulKhuselt']) && h['ajiltniiId']?.toString() != minii)
+        // Нөхөн чөлөөг зөвхөн Admin шийдвэрлэнэ
+        .where((h) => _admin || h['nukhunEsekh'] != true)
         .toList();
   }
 
@@ -112,10 +114,8 @@ class _KhuseltScreenState extends State<KhuseltScreen> {
   }
 
   Future<void> _khuseltIlgeekh() async {
-    final nukhunErkhtei = await IrtsService.nukhunChuluuErkhtei();
-    if (!mounted) return;
     final turul = await khuseltTurulSongokh(context,
-        eeljKhaalttai: eeljiinAmraltAvsan(_minii), nukhunErkhtei: nukhunErkhtei);
+        eeljKhaalttai: eeljiinAmraltAvsan(_minii));
     if (turul == null || !mounted) return;
     final ilgeesen = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => KhuseltIlgeekhScreen(turul: turul)),
